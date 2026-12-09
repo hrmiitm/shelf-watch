@@ -1,0 +1,137 @@
+'use strict';
+
+function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
+  const dialog = el('dialog', { class: 'image-viewer', 'aria-labelledby': 'viewer-title' });
+  const title = el('h2', { id: 'viewer-title' });
+  const img = el('img');
+  const figure = el('div', { class: 'figure viewer-figure' }, img);
+  const draft = editing ? structuredClone(scenarioZones(cam, scenario)) : null;
+  const zonePicker = editing ? el('select', { 'aria-label': 'Zone to edit' },
+    draft.map(z => el('option', { value: z.zone_id }, z.zone_id))) : null;
+  const notice = el('p', { class: 'viewer-notice', role: 'alert' });
+  let busy = false;
+
+  const frameButton = (text, isBaseline) => el('button', { class: 'seg-btn', onclick: () => showFrame(isBaseline) }, text);
+  const baselineButton = frameButton('Baseline', true), scenarioButton = frameButton(name, false);
+  const close = el('button', { class: 'icon-btn', 'aria-label': 'Close image viewer', onclick: () => dialog.close() }, icon('close'));
+  const reset = editing ? el('button', { class: 'link', onclick: resetZone }, 'Reset zone') : null;
+  const save = editing ? el('button', { class: 'btn btn-ghost btn-sm', onclick: () => commit(false) }, 'Save zones') : null;
+  const check = editing ? el('button', { class: 'btn btn-sm', onclick: () => commit(true) }, 'Analyze selected zone') : null;
+  const original = !editing ? el('a', { class: 'link', target: '_blank', rel: 'noopener' }, 'Open original') : null;
+
+  dialog.append(
+    el('header', { class: 'viewer-header' }, title, el('span', { class: 'grow' }),
+      el('div', { class: 'seg', role: 'group', 'aria-label': 'Frame' }, baselineButton, scenarioButton), close),
+    editing ? el('div', { class: 'viewer-tools' }, el('label', {}, 'Zone', zonePicker), reset,
+      el('p', { class: 'muted' }, 'Drag the points or move a focused point with the arrow keys. The same outline applies to both frames.')) : null,
+    el('div', { class: 'viewer-stage' }, figure),
+    el('footer', { class: 'viewer-footer' }, notice, original, save, check),
+  );
+  img.addEventListener('load', draw);
+  zonePicker?.addEventListener('change', draw);
+  dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+  const resize = new ResizeObserver(draw);
+  dialog.addEventListener('close', () => { resize.disconnect(); dialog.remove(); }, { once: true });
+  document.body.append(dialog);
+  showFrame(baseline);
+  dialog.showModal();
+  resize.observe(img);
+
+  function showFrame(isBaseline) {
+    baseline = isBaseline;
+    const frame = baseline ? cam.baseline : scenario;
+    title.textContent = editing ? `Edit zones · ${name}` : `${cam.name} · ${baseline ? 'Baseline' : name}`;
+    img.alt = `${cam.name} ${baseline ? 'baseline' : name}`;
+    figure.style.setProperty('--frame-aspect', frame.w / frame.h);
+    img.width = frame.w;
+    img.height = frame.h;
+    img.src = frame.url;
+    if (original) original.href = frame.url;
+    for (const [button, selected] of [[baselineButton, baseline], [scenarioButton, !baseline]]) {
+      button.classList.toggle('sel', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    }
+    draw();
+  }
+
+  function draw() {
+    const frame = baseline ? cam.baseline : scenario;
+    if (!img.complete || !img.clientWidth) return;
+    const scale = img.clientWidth / frame.w;
+    const opts = baseline ? {} : overlayOptions(run);
+    const svg = editing ? editorOverlay(frame, scale) : overlay(frame, displayedZones(cam, scenario, run), { ...opts, scale });
+    figure.querySelector('svg')?.remove();
+    figure.append(svg);
+  }
+
+  function editorOverlay({ w, h }, scale) {
+    const svg = sv('svg', { class: 'editor-overlay', viewBox: `0 0 ${w} ${h}`, role: 'group', 'aria-label': 'Zone boundary editor' });
+    const active = draft.find(z => z.zone_id === zonePicker.value);
+    const points = zone => zone.polygon.map(([x, y]) => `${x * w},${y * h}`).join(' ');
+    for (const zone of draft) {
+      if (zone !== active) svg.append(sv('polygon', { class: 'zone', points: points(zone), 'vector-effect': 'non-scaling-stroke' }));
+    }
+    const outline = sv('polygon', { class: 'zone focus', points: points(active), 'vector-effect': 'non-scaling-stroke' });
+    svg.append(outline);
+    active.polygon.forEach(([x, y], i) => {
+      const point = sv('circle', { class: 'zone-point', cx: x * w, cy: y * h, r: 7 / scale, tabindex: 0,
+        'aria-label': `${active.zone_id} point ${i + 1}`, 'vector-effect': 'non-scaling-stroke' });
+      const update = (nx, ny) => {
+        const clamp = n => Math.max(0, Math.min(1, n));
+        active.polygon[i] = [clamp(nx), clamp(ny)];
+        point.setAttribute('cx', active.polygon[i][0] * w);
+        point.setAttribute('cy', active.polygon[i][1] * h);
+        outline.setAttribute('points', points(active));
+      };
+      point.addEventListener('pointerdown', e => { if (!busy) point.setPointerCapture(e.pointerId); });
+      point.addEventListener('pointermove', e => {
+        if (busy || !point.hasPointerCapture(e.pointerId)) return;
+        const rect = svg.getBoundingClientRect();
+        update((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+      });
+      point.addEventListener('keydown', e => {
+        const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        const dir = dirs[e.key];
+        if (busy || !dir) return;
+        e.preventDefault();
+        const [ox, oy] = active.polygon[i], step = e.shiftKey ? 0.02 : 0.002;
+        update(ox + dir[0] * step, oy + dir[1] * step);
+      });
+      svg.append(point);
+    });
+    return svg;
+  }
+
+  function resetZone() {
+    const zone = draft.find(z => z.zone_id === zonePicker.value);
+    zone.polygon = structuredClone(cam.zones.find(z => z.zone_id === zone.zone_id).polygon);
+    draw();
+  }
+
+  async function commit(analyzeZone) {
+    const zoneId = zonePicker.value;
+    const key = keyOf(cam.id, scenario.id);
+    busy = true;
+    for (const control of [zonePicker, reset, save, check, close]) control.disabled = true;
+    notice.textContent = '';
+    try {
+      if (JSON.stringify(draft) !== JSON.stringify(scenarioZones(cam, scenario))) {
+        const result = await api('/api/zones', { camera: cam.id, scenario: scenario.id, zones: draft });
+        scenario.zones = result.zones;
+        state.focus = state.pinned = null;
+        savePrefs({ runs: { ...(state.prefs.runs || {}), [key]: '' },
+          view: { ...(state.prefs.view || {}), [cam.id]: scenario.id } });
+        refresh(cam);
+      }
+      if (analyzeZone) await analyze(cam, scenario, zoneId);
+      dialog.close();
+      $('.edit-zones')?.focus();
+      if (!analyzeZone) toast('Zones saved for this scenario');
+    } catch (error) {
+      notice.textContent = error.message;
+    } finally {
+      busy = false;
+      for (const control of [zonePicker, reset, save, check, close]) control.disabled = false;
+    }
+  }
+}
