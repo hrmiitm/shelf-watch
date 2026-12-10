@@ -72,11 +72,13 @@
     },
     "pair-04/current": {
       "image_sha": "c5267a8938f0b457",
-      "foreign_zones": [],
+      "foreign_zones": [
+        "Z01"
+      ],
       "confidence": "owner",
-      "note": "One lemon soda bottle now stands among the orange sodas on the same shelf. The zone already holds that soda, so by the zone rule it is the zone's own product, moved within the zone. A store might still call it misplaced.",
+      "note": "Owner's verdict: a lemon soda bottle placed among the orange sodas is a misplaced item in Z01. Claude had suggested clear, since that zone also holds lemon soda.",
       "suggested": [],
-      "reviewed": "2026-12-10T12:23:24+05:30"
+      "reviewed": "2026-12-10T13:28:45+05:30"
     },
     "pair-04/current_2": {
       "image_sha": "1e506a2b4e5b2699",

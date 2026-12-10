@@ -172,14 +172,14 @@ label exactly):
 
 | Model | Frames right | Missed or wrong |
 |---|---:|---|
-| Gemini | 18 of 21 | Camera 04 s1, Camera 05 s2, Camera 07 s2 |
-| Jev | 17 of 21 | Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 10 s1 |
-| Qwen | 15 of 21 | Camera 01 s2, Camera 11 s2, Camera 04 s1, Camera 03 s2, Camera 10 s1, Camera 12 s1 |
-| Clef | 13 of 21 | Camera 02 s2, Camera 01 s2, Camera 04 s1, Camera 06 s1, Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 12 s1 |
+| Gemini | 19 of 21 | Camera 05 s2, Camera 07 s2 |
+| Jev | 16 of 21 | Camera 04 s1, Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 10 s1 |
+| Qwen | 16 of 21 | Camera 01 s2, Camera 11 s2, Camera 03 s2, Camera 10 s1, Camera 12 s1 |
+| Clef | 14 of 21 | Camera 02 s2, Camera 01 s2, Camera 06 s1, Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 12 s1 |
 
 Claude suggested the labels from the images and zone outlines alone; the project owner then checked every
-scenario and has the final say (two changes: Camera 05 scenario 1 is clear, and Camera 03 scenario 2 has pasted-in
-jugs in Z01). Each entry keeps Claude's original
+scenario and has the final say (three changes: Camera 05 scenario 1 is clear, Camera 03 scenario 2 has pasted-in
+jugs in Z01, and Camera 04 scenario 1 has a lemon soda misplaced among the orange sodas in Z01). Each entry keeps Claude's original
 suggestion under `suggested`.
 
 ## Output

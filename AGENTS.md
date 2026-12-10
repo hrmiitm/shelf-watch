@@ -276,5 +276,5 @@ section 5.
   cache replays; those runs are the ones shown. With Jev at 1×, reported costs per frame were Clef 2.65×, Qwen 2.54×
   and Gemini 33.93×. The chooser reads `results/cost_study/summary.json`. See the README for the spread and how to
   rerun or recompute it. Scored against `data/labels.json` (exact set of flagged zones per frame), the same runs
-  got Gemini 18/21, Jev 17/21, Qwen 15/21 and Clef 13/21 right. The console shows the reference answer per
+  got Gemini 19/21, Jev 16/21, Qwen 16/21 and Clef 14/21 right. The console shows the reference answer per
   scenario and marks each shown model's answer as right, a false alarm or a miss (`reference` in the config).
