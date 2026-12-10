@@ -1,0 +1,238 @@
+{
+  "about": "Reference answers for the showcase scenarios, used only to score saved model verdicts on the Original results page. Never sent to a model.",
+  "question": "Does this zone now contain an item that is not that zone's product? Removals, gaps, the same product moved or turned, and light changes are not foreign.",
+  "method": "Suggested by Claude from the images and zone outlines alone (two passes), then checked and corrected scenario by scenario by the project owner, who has the final say.",
+  "status": "reviewed by the project owner",
+  "scenarios": {
+    "pair-01/current": {
+      "image_sha": "37cd031ede870068",
+      "foreign_zones": [
+        "Z01"
+      ],
+      "confidence": "owner",
+      "note": "An orange juice jug stands among the cranberry juice bottles.",
+      "suggested": [
+        "Z01"
+      ],
+      "reviewed": "2026-12-10T12:21:39+05:30"
+    },
+    "pair-01/current_2": {
+      "image_sha": "187a279ed5271ad1",
+      "foreign_zones": [
+        "Z03"
+      ],
+      "confidence": "owner",
+      "note": "A small yellow box lies on the shelf among the bottles.",
+      "suggested": [
+        "Z03"
+      ],
+      "reviewed": "2026-12-10T12:21:46+05:30"
+    },
+    "pair-02/current": {
+      "image_sha": "9a7877bc7c03ec81",
+      "foreign_zones": [
+        "Z01"
+      ],
+      "confidence": "owner",
+      "note": "A zucchini lies on top of the Brussels sprouts.",
+      "suggested": [
+        "Z01"
+      ],
+      "reviewed": "2026-12-10T12:21:22+05:30"
+    },
+    "pair-02/current_2": {
+      "image_sha": "fc989a99794165b7",
+      "foreign_zones": [
+        "Z02"
+      ],
+      "confidence": "owner",
+      "note": "A Brussels sprout sits between the zucchini.",
+      "suggested": [
+        "Z02"
+      ],
+      "reviewed": "2026-12-10T12:21:31+05:30"
+    },
+    "pair-03/current": {
+      "image_sha": "e9b6cda80da27396",
+      "foreign_zones": [],
+      "confidence": "owner",
+      "note": "The same milk jugs, turned or moved. Nothing new.",
+      "suggested": [],
+      "reviewed": "2026-12-10T12:24:20+05:30"
+    },
+    "pair-03/current_2": {
+      "image_sha": "11edb8c53b9be371",
+      "foreign_zones": [
+        "Z01"
+      ],
+      "confidence": "owner",
+      "note": "Owner's verdict: different milk jugs were pasted into the zone. Claude had suggested clear (a removal showing the back row).",
+      "suggested": [],
+      "reviewed": "2026-12-10T12:37:33+05:30"
+    },
+    "pair-04/current": {
+      "image_sha": "c5267a8938f0b457",
+      "foreign_zones": [],
+      "confidence": "owner",
+      "note": "One lemon soda bottle now stands among the orange sodas on the same shelf. The zone already holds that soda, so by the zone rule it is the zone's own product, moved within the zone. A store might still call it misplaced.",
+      "suggested": [],
+      "reviewed": "2026-12-10T12:23:24+05:30"
+    },
+    "pair-04/current_2": {
+      "image_sha": "1e506a2b4e5b2699",
+      "foreign_zones": [
+        "Z04"
+      ],
+      "confidence": "owner",
+      "note": "An orange soda bottle from the bottom shelf stands at the right end of the top shelf.",
+      "suggested": [
+        "Z04"
+      ],
+      "reviewed": "2026-12-10T12:23:40+05:30"
+    },
+    "pair-05/current": {
+      "image_sha": "88112a018a964f21",
+      "foreign_zones": [],
+      "confidence": "owner",
+      "note": "Owner's verdict: no foreign item. Claude had suggested Z01 for a faint, paler apple in the fourth tray row.",
+      "suggested": [
+        "Z01"
+      ],
+      "reviewed": "2026-12-10T12:24:06+05:30"
+    },
+    "pair-05/current_2": {
+      "image_sha": "e5f3c4b65636ec92",
+      "foreign_zones": [
+        "Z01"
+      ],
+      "confidence": "owner",
+      "note": "A yellow-green apple sits in the fourth tray row among the dark red apples.",
+      "suggested": [
+        "Z01"
+      ],
+      "reviewed": "2026-12-10T12:24:14+05:30"
+    },
+    "pair-06/current": {
+      "image_sha": "841806629d0bc358",
+      "foreign_zones": [],
+      "confidence": "owner",
+      "note": "No change in any zone.",
+      "suggested": [],
+      "reviewed": "2026-12-10T12:23:49+05:30"
+    },
+    "pair-06/current_2": {
+      "image_sha": "a899071329d9667a",
+      "foreign_zones": [
+        "Z09"
+      ],
+      "confidence": "owner",
+      "note": "A blue can of garbanzo beans from the top shelf stands in the gap at the left of the pea cans.",
+      "suggested": [
+        "Z09"
+      ],
+      "reviewed": "2026-12-10T12:23:52+05:30"
+    },
+    "pair-07/current": {
+      "image_sha": "8efa5e8486c31d21",
+      "foreign_zones": [],
+      "confidence": "owner",
+      "note": "No change beyond small shifts of the same bottles.",
+      "suggested": [],
+      "reviewed": "2026-12-10T12:24:27+05:30"
+    },
+    "pair-07/current_2": {
+      "image_sha": "b6f51a5e48a9a46b",
+      "foreign_zones": [
+        "Z03"
+      ],
+      "confidence": "owner",
+      "note": "A small water bottle lies on its side in front of the large jugs.",
+      "suggested": [
+        "Z03"
+      ],
+      "reviewed": "2026-12-10T12:24:34+05:30"
+    },
+    "pair-08/current": {
+      "image_sha": "a34bb4704c6cce8e",
+      "foreign_zones": [],
+      "confidence": "owner",
+      "note": "A gap where bottles were taken. A removal only.",
+      "suggested": [],
+      "reviewed": "2026-12-10T12:22:38+05:30"
+    },
+    "pair-09/current": {
+      "image_sha": "f4ec0d4c74be0a5a",
+      "foreign_zones": [],
+      "confidence": "owner",
+      "note": "Two cabbages are gone. A removal only.",
+      "suggested": [],
+      "reviewed": "2026-12-10T12:24:41+05:30"
+    },
+    "pair-09/current_2": {
+      "image_sha": "b5541bdcd3819faa",
+      "foreign_zones": [
+        "Z02"
+      ],
+      "confidence": "owner",
+      "note": "A carrot lies across the greens.",
+      "suggested": [
+        "Z02"
+      ],
+      "reviewed": "2026-12-10T12:24:46+05:30"
+    },
+    "pair-10/current": {
+      "image_sha": "9b20d1e5db97dc54",
+      "foreign_zones": [
+        "Z01"
+      ],
+      "confidence": "owner",
+      "note": "A red apple sits among the lemons.",
+      "suggested": [
+        "Z01"
+      ],
+      "reviewed": "2026-12-10T12:24:53+05:30"
+    },
+    "pair-11/current": {
+      "image_sha": "5d75d0f3d71dedb1",
+      "foreign_zones": [
+        "Z11"
+      ],
+      "confidence": "owner",
+      "note": "A red pepper sits among the cucumbers.",
+      "suggested": [
+        "Z11"
+      ],
+      "reviewed": "2026-12-10T12:22:03+05:30"
+    },
+    "pair-11/current_2": {
+      "image_sha": "081ae511f0833ef7",
+      "foreign_zones": [
+        "Z08",
+        "Z13"
+      ],
+      "confidence": "owner",
+      "note": "A yellow tomato among the green peppers and an orange one among the broccoli.",
+      "suggested": [
+        "Z08",
+        "Z13"
+      ],
+      "reviewed": "2026-12-10T12:22:32+05:30"
+    },
+    "pair-12/current": {
+      "image_sha": "7e5b155a22229f02",
+      "foreign_zones": [
+        "Z04",
+        "Z08",
+        "Z09"
+      ],
+      "confidence": "owner",
+      "note": "Dark beets among the lettuce and among the radishes, and a pale root among the herbs.",
+      "suggested": [
+        "Z04",
+        "Z08",
+        "Z09"
+      ],
+      "reviewed": "2026-12-10T12:25:08+05:30"
+    }
+  }
+}

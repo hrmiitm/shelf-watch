@@ -1,0 +1,307 @@
+{
+  "id": "a-20261210-111957-4944",
+  "camera": "pair-02",
+  "scenario": "current_2",
+  "image_sha": "fc989a99794165b7",
+  "baseline_sha": "e32aa219f5138fe1",
+  "created": "2026-12-10T11:19:57+05:30",
+  "finished": "2026-12-10T11:20:20+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "zones": [
+    {
+      "zone_id": "Z01",
+      "polygon": [
+        [
+          0.003,
+          0.338
+        ],
+        [
+          0.28354,
+          0.07821
+        ],
+        [
+          0.45351,
+          0.10053
+        ],
+        [
+          0.5827,
+          0.13168
+        ],
+        [
+          0.61457,
+          0.13432
+        ],
+        [
+          0.603,
+          0.574
+        ],
+        [
+          0.60465,
+          0.89059
+        ],
+        [
+          0.60523,
+          0.9976
+        ],
+        [
+          0.004,
+          0.992
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z02",
+      "polygon": [
+        [
+          0.615,
+          0.038
+        ],
+        [
+          0.809,
+          0.021
+        ],
+        [
+          0.858,
+          0.211
+        ],
+        [
+          0.912,
+          0.561
+        ],
+        [
+          0.934,
+          0.982
+        ],
+        [
+          0.618,
+          0.991
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z03",
+      "polygon": [
+        [
+          0.825,
+          0.003
+        ],
+        [
+          0.999,
+          0.004
+        ],
+        [
+          0.997,
+          0.572
+        ],
+        [
+          0.944,
+          0.572
+        ],
+        [
+          0.873,
+          0.221
+        ]
+      ]
+    }
+  ],
+  "zone_id": null,
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-02-current_2-clef-20261210-111957-f2b5",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.0647,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.4378,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.0957,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00047808,
+      "cost_estimated": false,
+      "latency_ms": 9139,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-02-current_2-jev-20261210-111957-3e11",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.14,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.78,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.08,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00023877,
+      "cost_estimated": false,
+      "latency_ms": 8666,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-02-current_2-qwen-20261210-111957-1f7c",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items visible.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            896,
+            396,
+            986,
+            454
+          ],
+          "reason": "Brussels sprout misplaced in zucchini zone.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items visible.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00057684,
+      "cost_estimated": false,
+      "latency_ms": 23517,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-02-current_2-gemini-20261210-111957-ddec",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "contains only brussels sprouts",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            977,
+            317,
+            1065,
+            390
+          ],
+          "reason": "brussels sprout placed on zucchinis",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign items detected",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00365925,
+      "cost_estimated": false,
+      "latency_ms": 13611,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

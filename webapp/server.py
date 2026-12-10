@@ -32,7 +32,7 @@ from core.factory import make_settings
 from core.gateway import resolve_endpoint
 from core.schema import RunSettings
 from webapp.export import export
-from webapp.report import PUBLIC, build_report, relative_cost
+from webapp.report import PUBLIC, build_report, reference, relative_cost
 from webapp.runner import (
     ESTIMATE_PER_ANALYSIS_USD,
     RUNNING,
@@ -58,6 +58,7 @@ class App:
     ) -> None:
         self.store, self.cfg, self.secrets, self.settings = store, cfg, secrets, settings
         self.budget_usd, self.factory = budget_usd, factory
+        self.spent_before = store.spent_usd()  # the cap is for what this session spends
 
     def config(self) -> dict[str, Any]:
         return {
@@ -68,10 +69,11 @@ class App:
             "gateway": f"{self.cfg.gateway.provider}/{self.cfg.gateway.route}",
             "budget": self.budget(),
             "relative_cost": relative_cost(self.cfg),
+            "reference": reference(self.store),
         }
 
     def budget(self) -> dict[str, float]:
-        return {"spent_usd": self.store.spent_usd(), "cap_usd": self.budget_usd}
+        return {"spent_usd": round(self.store.spent_usd() - self.spent_before, 6), "cap_usd": self.budget_usd}
 
     def analyze(self, body: Any) -> dict[str, Any]:
         if not isinstance(body, dict):
@@ -218,7 +220,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--port", type=int, default=8770)
     p.add_argument("--data", type=Path, default=ROOT / "data", help="folder of camera folders (pair-NN)")
     p.add_argument("--store", type=Path, help="where history and prefs are kept (default results/webapp)")
-    p.add_argument("--budget-usd", type=float, default=0.50, help="refuse new analyses past this total spend")
+    p.add_argument("--budget-usd", type=float, default=0.50, help="refuse new analyses past this spend in this session")
     p.add_argument("--dry-run", action="store_true", help="no network: build requests only")
     p.add_argument("--public", type=Path, help="where the static site is written on exit (default public/)")
     p.add_argument("--no-publish", action="store_true", help="do not write the static site on exit")
@@ -234,7 +236,8 @@ def main(argv: list[str] | None = None) -> None:
     b = Handler.app.budget()
     print(f"Shelf Watch: {len(Handler.app.store.cameras())} cameras, {len(model_list(cfg))} models, "
           f"mode={settings.mode}{' (dry run)' if settings.dry_run else ''}")  # fmt: skip
-    print(f"spend ${b['spent_usd']:.4f} of ${b['cap_usd']:.2f} cap · history in {store_dir}")
+    print(f"spend cap ${b['cap_usd']:.2f} for this session (${Handler.app.spent_before:.4f} spent before) "
+          f"· history in {store_dir}")  # fmt: skip
     print(f"open http://127.0.0.1:{a.port} · Ctrl+C stops the app"
           + (f" and writes the static site to {out.resolve()}" if out else ""))  # fmt: skip
     server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)

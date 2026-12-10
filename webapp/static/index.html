@@ -10,25 +10,40 @@
 </head>
 <body>
 
-<!-- Page 1: how it works -->
-<section id="overview" class="page overview" aria-label="How it works">
+<!-- Page 1: the story, told with saved results -->
+<section id="overview" class="page overview" aria-label="Shelf Watch">
   <header class="ov-bar">
     <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shelf Watch</span>
     <span class="grow"></span>
+    <button class="link open-report">Original results</button>
     <button class="icon-btn theme-btn" aria-label="Switch light or dark mode"></button>
   </header>
 
   <div class="hero">
-    <h1>See which shelf zone holds the wrong item</h1>
-    <p>Set up each camera once. Check the shelf whenever you need to.</p>
+    <div class="hero-text">
+      <h1>Know when an item lands in the wrong shelf zone</h1>
+      <p>Shoppers pick things up and put them back somewhere else. Shelf Watch compares each new frame from a shelf
+        camera with the approved shelf, zone by zone, and alerts the store manager only when a zone holds something
+        that does not belong.</p>
+      <div class="hero-actions">
+        <button class="btn" id="to-story">See three saved checks</button>
+        <button class="btn btn-ghost" id="hero-console">Open console</button>
+      </div>
+    </div>
+    <figure class="phone-wrap" id="phone"></figure>
   </div>
 
-  <section class="workflow" aria-labelledby="workflow-title">
-    <h2 id="workflow-title">AI workflow</h2>
-    <ol class="workflow-steps" id="workflow-steps" role="list"></ol>
+  <section class="how" aria-label="How the agent works">
+    <ol class="how-steps" id="how-steps" role="list"></ol>
   </section>
 
-  <div class="story" id="story"></div>
+  <section class="chapters" id="chapters" aria-label="Three saved checks">
+    <div id="chapter-list"></div>
+  </section>
+
+  <button class="step-down" id="step-down" aria-label="Next saved check" hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
 
   <div class="overview-actions">
     <button class="next" id="to-console">
@@ -74,7 +89,7 @@
   </header>
   <div class="report-intro">
     <h1 id="report-heading">Original run results</h1>
-    <p>Saved model verdicts: the labelled benchmark and every analysed scenario in this console.</p>
+    <p>How often each model got a frame right, and what it costs per frame, on these cameras.</p>
   </div>
   <div id="report-content"></div>
 </section>

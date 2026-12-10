@@ -133,7 +133,10 @@ Prices were fitted from the cost OpenRouter reported. Real runs use the reported
 - The labelled benchmark dataset (`dataset_dir` in config, with `SHELF_DATA` or `--data` overrides) is **read-only**.
   Its 30 cases include 14 with a known primary foreign-item zone and 16 with no alert.
 - The showcase set in `data/pair-NN/` contains baseline and scenario images and zone polygons. The app reads
-  those files and writes its state to `results/webapp/`. Keep showcase briefs and answer keys out of `data/`.
+  those files and writes its state to `results/webapp/`. `data/labels.json` is the one answer key there: reference
+  answers for the 21 scenarios, suggested by Claude from the images and then checked and corrected by the project
+  owner, whose verdict is final. Only
+  `webapp/report.py` reads it, to score saved verdicts for Original results; no model ever sees it.
 
 ### Real API calls
 
@@ -249,8 +252,12 @@ section 5.
 
 ## 10. Shelf Watch demo and cost study
 
-- The workflow page walks through one demo camera with its real zones and a saved model result (its Analyze button
-  replays that result). The console compares each selected scenario with its baseline side by side, with zones.
+- Page 1 is a top-down story: the problem, an alert preview built from saved verdicts, how it works, then three
+  saved checks chosen by rule from saved runs (a majority gives the vision model's answer: one zone, several, none),
+  replayed on scroll.
+  It never calls a model and never shows the labelled benchmark. The console compares each selected scenario with its
+  baseline side by side, with zones. Original results plots frames right against cost per frame for each model
+  (cost relative to the cheapest model, log axis by default, linear on request) above the model table.
 - The first four cameras in the saved order are visible by default. **More cameras** opens the rest. Camera and
   scenario order, theme, model choices and selected runs persist. The console runs Jev and Gemini by default,
   with Clef and Qwen available in the model chooser.
@@ -265,7 +272,9 @@ section 5.
   cameras, zones and usable runs (finished, real, whole-frame, made on the current image) into `public/snapshot/`.
   Never show results the models did not produce: no example, placeholder or illustrative verdicts in either version.
   A frame edited after its last run has no result until it is analysed again.
-- The cost study ran all four models in whole mode across those 21 scenarios and excluded 41 cached analysis
-  replays identified by generation ID. With Jev at 1×, reported costs were Clef 2.48×, Qwen 2.59× and
-  Gemini 35.32×. The chooser reads `results/cost_study/summary.json`. See the README for the observed spread and
-  how to recompute the summary from disk.
+- The latest rerun (2026-12-10) ran all four models once more on all 21 scenarios into `results/webapp/`, with no
+  cache replays; those runs are the ones shown. With Jev at 1×, reported costs per frame were Clef 2.65×, Qwen 2.54×
+  and Gemini 33.93×. The chooser reads `results/cost_study/summary.json`. See the README for the spread and how to
+  rerun or recompute it. Scored against `data/labels.json` (exact set of flagged zones per frame), the same runs
+  got Gemini 18/21, Jev 17/21, Qwen 15/21 and Clef 13/21 right. The console shows the reference answer per
+  scenario and marks each shown model's answer as right, a false alarm or a miss (`reference` in the config).

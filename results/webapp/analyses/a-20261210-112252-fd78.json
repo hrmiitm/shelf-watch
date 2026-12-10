@@ -1,0 +1,316 @@
+{
+  "id": "a-20261210-112252-fd78",
+  "camera": "pair-08",
+  "scenario": "current",
+  "image_sha": "a34bb4704c6cce8e",
+  "baseline_sha": "86da8bd86a170418",
+  "created": "2026-12-10T11:22:52+05:30",
+  "finished": "2026-12-10T11:23:10+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "zones": [
+    {
+      "zone_id": "Z01",
+      "polygon": [
+        [
+          0.0114,
+          0.021
+        ],
+        [
+          0.5134,
+          0.021
+        ],
+        [
+          0.5134,
+          0.426
+        ],
+        [
+          0.0114,
+          0.426
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z02",
+      "polygon": [
+        [
+          0.52329,
+          0.013
+        ],
+        [
+          0.99129,
+          0.013
+        ],
+        [
+          0.99129,
+          0.424
+        ],
+        [
+          0.52329,
+          0.424
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z03",
+      "polygon": [
+        [
+          0.006,
+          0.464
+        ],
+        [
+          0.515,
+          0.464
+        ],
+        [
+          0.515,
+          0.894
+        ],
+        [
+          0.006,
+          0.894
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z04",
+      "polygon": [
+        [
+          0.52,
+          0.462
+        ],
+        [
+          0.992,
+          0.462
+        ],
+        [
+          0.992,
+          0.894
+        ],
+        [
+          0.52,
+          0.894
+        ]
+      ]
+    }
+  ],
+  "zone_id": null,
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-08-current-clef-20261210-112252-690b",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.053,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.037,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.0399,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.2323,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00051667,
+      "cost_estimated": false,
+      "latency_ms": 3513,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-08-current-jev-20261210-112252-7f7c",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00023801,
+      "cost_estimated": false,
+      "latency_ms": 3379,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-08-current-qwen-20261210-112252-ddf4",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Empty gap, no foreign item present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "All items match zone's product type.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.02,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "All items match zone's product type.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.03,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "All items match zone's product type.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00059916,
+      "cost_estimated": false,
+      "latency_ms": 18515,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-08-current-gemini-20261210-112252-d214",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.02,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Items removed creating an empty gap with no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "All products match baseline perfectly.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "All products match baseline perfectly.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "All products match baseline perfectly.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00765975,
+      "cost_estimated": false,
+      "latency_ms": 14679,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

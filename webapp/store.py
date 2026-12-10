@@ -33,7 +33,7 @@ SCENARIO = re.compile(r"current(?:_(\d+))?")
 ANALYSIS_ID = re.compile(r"a-\d{8}-\d{6}-[0-9a-f]{4}")
 PREF_KEYS = {
     "camera_order", "scenario_order", "camera", "model", "runs", "show_zones", "page", "view",
-    "theme", "models_shown", "cameras_open", "report_camera",
+    "theme", "models_shown", "cameras_open", "report_log",
 }  # fmt: skip
 
 
@@ -299,7 +299,7 @@ class Store:
             "theme": lambda v: v in ("light", "dark", "system"),
             "models_shown": lambda v: _str_list(v) and 0 < len(v) <= 20,
             "cameras_open": lambda v: isinstance(v, bool),
-            "report_camera": lambda v: isinstance(v, str) and (v == "all" or bool(CAMERA.fullmatch(v))),
+            "report_log": lambda v: isinstance(v, bool),
         }
         for k, v in patch.items():
             if not checks[k](v):

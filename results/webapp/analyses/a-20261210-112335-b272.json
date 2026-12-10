@@ -1,0 +1,277 @@
+{
+  "id": "a-20261210-112335-b272",
+  "camera": "pair-04",
+  "scenario": "current_2",
+  "image_sha": "1e506a2b4e5b2699",
+  "baseline_sha": "ef66c13764d53abb",
+  "created": "2026-12-10T11:23:35+05:30",
+  "finished": "2026-12-10T11:23:55+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "zones": [
+    {
+      "zone_id": "Z03",
+      "polygon": [
+        [
+          0.004,
+          0.315
+        ],
+        [
+          0.965,
+          0.315
+        ],
+        [
+          0.965,
+          0.618
+        ],
+        [
+          0.004,
+          0.618
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z04",
+      "polygon": [
+        [
+          0.004,
+          0.007
+        ],
+        [
+          0.967,
+          0.007
+        ],
+        [
+          0.967,
+          0.275
+        ],
+        [
+          0.004,
+          0.275
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z01",
+      "polygon": [
+        [
+          0.00616,
+          0.63344
+        ],
+        [
+          0.9912,
+          0.63344
+        ],
+        [
+          0.9912,
+          0.9776
+        ],
+        [
+          0.0,
+          0.87238
+        ]
+      ]
+    }
+  ],
+  "zone_id": null,
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-04-current_2-clef-20261210-112335-5da2",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.3998,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.9677,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.3451,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00075096,
+      "cost_estimated": false,
+      "latency_ms": 3252,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-04-current_2-jev-20261210-112335-c0db",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.21,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.96,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.21,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00030828,
+      "cost_estimated": false,
+      "latency_ms": 2755,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-04-current_2-qwen-20261210-112335-098b",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "No foreign items; products unchanged.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            1139,
+            10,
+            1242,
+            250
+          ],
+          "reason": "Sunkist bottle in Z04, not its product.",
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "No foreign items; products unchanged.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00070484,
+      "cost_estimated": false,
+      "latency_ms": 19938,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-04-current_2-gemini-20261210-112335-c92a",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "stocked correctly with original products",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            1153,
+            4,
+            1238,
+            250
+          ],
+          "reason": "Sunkist bottle placed on the far right of the top shelf",
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "stocked correctly with original products",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00540525,
+      "cost_estimated": false,
+      "latency_ms": 10789,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

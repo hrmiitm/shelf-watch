@@ -87,26 +87,45 @@ function toggleTheme() {
   applyTheme(t); savePrefs({ theme: t });
 }
 
-// ---------------------------------------------------------------- page 1: the story, on the app's own cameras
-// Step 1 shows the demo-set cameras. Steps 2 and 3 use one of them: its real zones, a later frame and a saved model
-// result for that frame (the Analyze button here replays it; no model is called). Nothing on this page is made up.
-function storyPick() {
-  const cams = state.cameras.slice(0, DEMO_CAMERAS);
+// ---------------------------------------------------------------- page 1: the story, told with saved results
+// The chapters are picked from saved runs by rule, never by camera. A frame qualifies when more than half of the
+// models give the same answer as the lead vision model (the one that marks boxes): one zone flagged, several zones
+// flagged, or none. Each chapter uses a different camera. The alerts on the phone are those same saved verdicts.
+// Nothing on this page is made up, and nothing here calls a model.
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const numberWord = n => NUMBER_WORDS[n] || String(n);
+const sentence = text => { const t = (text || '').trim().replace(/\.$/, ''); return t && t[0].toUpperCase() + t.slice(1); };
+const scenarioName = (cam, s) => `Scenario ${cam.scenarios.indexOf(s) + 1}`;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function storyCandidates() {
   const vlm = state.config.models.filter(m => m.engine === 'vlm').map(m => m.key);
   const order = [...new Set([...PREFERRED.filter(k => vlm.includes(k)), ...vlm])];   // models that mark the item
-  for (const cam of cams) for (const s of cam.scenarios) {
+  const out = [];
+  for (const cam of state.cameras) for (const s of cam.scenarios) {
     const run = selectedRun(keyOf(cam.id, s.id));
-    if (!run || run.image_changed) continue;
-    for (const k of order) {
-      const m = run.models.find(x => x.key === k && x.status === 'done' && x.flagged.length === 1);
-      const box = m?.zones.find(z => z.foreign_item && z.box)?.box;
-      if (box) return { cam, s, run, model: m, zone: m.flagged[0], box };
-    }
+    if (!run || run.image_changed || run.zone_id || run.status !== 'done') continue;
+    const models = run.models.filter(m => m.status === 'done' && !m.errors);
+    if (models.length < 2 || models.length !== run.models.length) continue;
+    const lead = order.map(k => models.find(m => m.key === k)).find(Boolean);
+    if (!lead) continue;
+    const flagged = [...lead.flagged].sort();
+    const agree = models.filter(m => [...m.flagged].sort().join() === flagged.join());
+    if (agree.length * 2 <= models.length) continue;                     // a majority, the lead model included
+    if (!flagged.every(z => lead.zones.find(x => x.zone_id === z)?.box)) continue;
+    out.push({ cam, s, run, flagged, lead, models: agree, zones: run.zones || cam.original_zones || cam.zones });
   }
-  const cam = cams.find(c => c.scenarios.length) || cams[0];
-  if (!cam) return null;
-  const s = cam.scenarios[0] || null, run = s ? selectedRun(keyOf(cam.id, s.id)) : null;
-  return { cam, s, run: run?.image_changed ? null : run };
+  return out;
+}
+
+function storyChapters() {
+  const all = storyCandidates(), used = new Set();
+  const take = list => { const c = list.find(i => !used.has(i.cam.id)); if (c) used.add(c.cam.id); return c; };
+  return [
+    take(all.filter(c => c.flagged.length === 1)),
+    take(all.filter(c => c.flagged.length > 1).sort((a, b) => b.flagged.length - a.flagged.length)),
+    take(all.filter(c => !c.flagged.length)),
+  ].filter(Boolean);
 }
 
 function svgTag(x, y, text, kind, fs) {
@@ -116,25 +135,17 @@ function svgTag(x, y, text, kind, fs) {
 }
 
 // zones drawn on a frame in its own pixels; --k scales strokes tuned on a 960 px wide frame
-function storySvg(img, zones, { draft = -1, faint = false, hot = null, box = null, scanX = -1 } = {}) {
+function storySvg(img, zones, { hot = [], boxes = [], scanX = -1 } = {}) {
   const { w, h } = img, k = w / 960, fs = 26 * k;
   const svg = sv('svg', { viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true', style: `--k:${k}` });
-  zones.forEach((z, i) => {
-    let pts = z.polygon.map(([x, y]) => [x * w, y * h]);
+  for (const z of zones) {
+    const pts = z.polygon.map(([x, y]) => [x * w, y * h]);
     const x0 = Math.min(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1]));
-    if (i === draft) pts = pts.map(([x, y]) => [x0 + (x - x0) * .7, y0 + (y - y0) * .74]);   // still being drawn
-    const cls = z.zone_id === hot ? 'szone hot' : i === draft ? 'szone draft' : faint ? 'szone faint' : 'szone';
-    svg.append(sv('polygon', { class: cls, points: pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') }));
-    const label = z.zone_id === hot ? `${z.zone_id} · foreign item` : z.zone_id;
-    const tag = svgTag(x0 + 8 * k, y0 + 8 * k, label, z.zone_id === hot ? 'flag' : i === draft ? 'draft' : 'plain', fs);
-    svg.append(faint && z.zone_id !== hot ? sv('g', { opacity: .7 }, tag) : tag);
-    if (i === draft) {
-      for (const [hx, hy] of pts) svg.append(sv('rect', { class: 'handle', x: hx - 7 * k, y: hy - 7 * k, width: 14 * k, height: 14 * k, rx: 2 * k }));
-      const [cx, cy] = pts[2].map(v => v + 22 * k);
-      svg.append(sv('path', { class: 'cross', d: `M${cx - 18 * k} ${cy}h${36 * k}M${cx} ${cy - 18 * k}v${36 * k}` }));
-    }
-  });
-  if (box) svg.append(sv('rect', { class: 'sbox', x: box[0], y: box[1], width: box[2] - box[0], height: box[3] - box[1], rx: 4 * k }));
+    const isHot = hot.includes(z.zone_id);
+    svg.append(sv('polygon', { class: isHot ? 'szone hot' : 'szone faint', points: pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') }));
+    svg.append(svgTag(x0 + 8 * k, y0 + 8 * k, z.zone_id, isHot ? 'flag' : 'plain', fs));
+  }
+  for (const b of boxes) svg.append(sv('rect', { class: 'sbox', x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1], rx: 4 * k }));
   if (scanX >= 0) {
     const band = 110 * k;
     svg.append(sv('rect', { class: 'scan-band', x: Math.max(0, scanX - band), y: 0, width: Math.min(band, scanX), height: h }),
@@ -143,80 +154,119 @@ function storySvg(img, zones, { draft = -1, faint = false, hot = null, box = nul
   return svg;
 }
 
-function storyFeeds(pick) {
-  const cams = state.cameras.slice(0, DEMO_CAMERAS);
-  return el('div', { class: 'feeds', role: 'img', 'aria-label': `The demo cameras, ${pick.name} picked` },
-    cams.map(cam => el('div', { class: 'feed' + (cam === pick ? ' sel' : '') },
-      el('img', { src: cam.thumbnail || cam.baseline.url, alt: '', loading: 'lazy' }),
-      el('span', { class: 'feed-id mono' }, cam.name),
-      cam === pick ? el('span', { class: 'feed-pick' }, icon('check', 14)) : null)));
+// a square crop of the frame around the model's box, drawn with CSS from the same display image
+function cropThumb(img, box, size = 56) {
+  const [x0, y0, x1, y1] = box;
+  const side = Math.min(Math.max(x1 - x0, y1 - y0, 40) * 2.4, img.w, img.h), k = size / side;
+  const clamp = (v, max) => Math.min(Math.max(v, side / 2), max - side / 2);
+  const left = clamp((x0 + x1) / 2, img.w) - side / 2, top = clamp((y0 + y1) / 2, img.h) - side / 2;
+  return el('span', {
+    class: 'thumb', 'aria-hidden': 'true',
+    style: `background-image:url("${img.url}");background-size:${img.w * k}px ${img.h * k}px;background-position:${-left * k}px ${-top * k}px`,
+  }, el('span', { class: 'thumb-box', style: `left:${(x0 - left) * k}px;top:${(y0 - top) * k}px;width:${(x1 - x0) * k}px;height:${(y1 - y0) * k}px` }));
+}
+
+function storyPhone(chapters) {
+  const time = iso => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const alerts = chapters.flatMap(c => c.flagged.map(z => ({ c, z, zone: c.lead.zones.find(x => x.zone_id === z) })));
+  const quiet = chapters.filter(c => !c.flagged.length);
+  const newest = chapters.map(c => c.run.created).sort().at(-1);
+  return [
+    el('div', { class: 'phone', role: 'img', 'aria-label': `Alert preview: ${plural(alerts.length, 'alert')} from saved results` },
+      el('div', { class: 'phone-screen' },
+        el('div', { class: 'phone-status mono' }, el('span', {}, newest ? time(newest) : ''), el('span', { class: 'phone-notch' }), el('span', {})),
+        el('div', { class: 'phone-head' }, el('span', { class: 'brand-mark' }),
+          el('div', {}, el('strong', {}, 'Shelf Watch'), el('span', {}, 'Store alerts'))),
+        el('ol', { class: 'alerts', role: 'list' }, alerts.map(({ c, z, zone }) => el('li', { class: 'alert-card' },
+          cropThumb(c.s, zone.box),
+          el('div', { class: 'alert-body' },
+            el('div', { class: 'alert-top' }, el('span', { class: 'tag flag' }, z), el('span', { class: 'alert-cam' }, c.cam.name),
+              el('span', { class: 'alert-time mono' }, time(c.run.created))),
+            el('p', {}, sentence(zone.reason) || 'Foreign item'),
+            el('span', { class: 'alert-meta' }, `${c.lead.label} · ${scenarioName(c.cam, c.s)}`))))),
+        quiet.map(c => el('p', { class: 'alert-quiet' }, glyph('ok', 'Clear'),
+          `${c.cam.name} checked · ${plural(c.zones.length, 'zone')} · no alert`)))),
+    el('figcaption', {}, 'A small preview: the same alerts can go to a phone, a laptop or any screen'),
+  ];
+}
+
+function storyChapter(c, i) {
+  const { cam, s, flagged, lead, zones } = c, n = flagged.length;
+  const aspect = `aspect-ratio:${cam.baseline.w} / ${cam.baseline.h}`;
+  const later = el('div', { class: 'photo', style: aspect }, el('img', { src: s.url, alt: `${cam.name}, ${scenarioName(cam, s)}`, loading: 'lazy' }), storySvg(s, zones));
+  const verdict = el('span', { class: 'ch-verdict pending' + (n ? ' alert' : ''), 'aria-live': 'polite' },
+    n ? el('span', { class: 'dot flag' }) : glyph('ok', 'Clear'), n ? `${listText(flagged)} · foreign item` : `All ${zones.length} zones clear`);
+  const node = el('article', { class: 'chapter', 'aria-label': `Saved check ${i + 1}, ${cam.name}` },
+    el('div', { class: 'ch-head' }, el('span', { class: 'ch-n mono' }, String(i + 1).padStart(2, '0')), verdict),
+    el('div', { class: 'ch-frames' },
+      el('figure', {}, el('div', { class: 'photo', style: aspect }, el('img', { src: cam.baseline.url, alt: `${cam.name}, approved shelf`, loading: 'lazy' }), storySvg(cam.baseline, zones)),
+        el('figcaption', {}, 'Approved shelf')),
+      el('figure', {}, later, el('figcaption', {}, `Later frame · ${scenarioName(cam, s)}`))));
+
+  // replays the saved result each time the check scrolls into view: no model is called
+  const boxes = flagged.map(z => lead.zones.find(x => x.zone_id === z).box);
+  let ticket = 0;
+  const draw = opts => later.querySelector('svg').replaceWith(storySvg(s, zones, opts));
+  node.replay = () => {
+    const mine = ++ticket, t0 = performance.now(), dur = reduceMotion() ? 1 : 1400;
+    verdict.classList.add('pending');
+    const frame = now => {
+      if (mine !== ticket) return;
+      const p = Math.min(1, (now - t0) / dur);
+      if (p < 1) { draw({ scanX: p * s.w }); return requestAnimationFrame(frame); }
+      draw({ hot: flagged, boxes });
+      verdict.classList.remove('pending');
+    };
+    requestAnimationFrame(frame);
+  };
+  node.reset = () => { ticket++; draw({}); verdict.classList.add('pending'); };
+  return node;
+}
+
+// the round button steps through the saved checks, then on to the console
+function stepTargets() { return [...document.querySelectorAll('#chapter-list .chapter'), $('#console')]; }
+function stepDown() {
+  const mid = innerHeight / 2;
+  const next = stepTargets().find(t => { const r = t.getBoundingClientRect(); return r.top + Math.min(r.height, innerHeight) / 2 > mid + 40; });
+  if (!next) return;
+  if (next.id === 'console') return goto('console');
+  next.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
 }
 
 function renderOverview() {
-  const workflow = [
-    ['camera', 'Save a baseline'], ['zones', 'Mark shelf zones'],
-    ['scan', 'Compare a later frame'], ['flag', 'Review flagged zones'],
+  const how = [
+    ['camera', 'Set up once', 'Save a photo of the correctly stocked shelf and outline each product zone'],
+    ['scan', 'Check each new frame', 'A vision model compares every zone with the approved shelf'],
+    ['flag', 'Alert on foreign items only', 'Empty gaps, restocks, rearranged stock and lighting changes stay quiet'],
   ];
-  $('#workflow-steps').replaceChildren(...workflow.map(([symbol, label], i) => el('li', {},
-    icon(symbol), el('span', {}, label), i < workflow.length - 1 ? icon('chevron') : null)));
+  $('#how-steps').replaceChildren(...how.map(([symbol, title, text]) => el('li', {},
+    el('span', { class: 'how-icon' }, icon(symbol, 18)), el('div', {}, el('h3', {}, title), el('p', {}, text)))));
 
-  const pick = storyPick();
-  if (!pick) { $('#story').replaceChildren(el('p', { class: 'muted' }, 'Add a shelf in the console to get started')); return; }
-  const { cam, s, run } = pick;
-  const zones = run?.zones || cam.original_zones || cam.zones;
-  const aspect = `aspect-ratio:${cam.baseline.w} / ${cam.baseline.h}`;
-  const photo = (img, svg, alt) => el('div', { class: 'photo' }, el('img', { src: img.url, alt, loading: 'lazy' }), svg);
-  const step = (n, title, art, body) => el('li', { class: 'story-step' },
-    el('div', { class: 'story-art', style: aspect }, art),
-    el('div', { class: 'story-cap' }, el('span', { class: 'story-n mono' }, n), el('div', {}, el('h3', {}, title), body)));
-
-  let check;
-  if (s) {
-    const later = photo(s, storySvg(s, zones, { faint: true }), `${cam.name}, a later frame`);
-    const result = el('span', { class: 'demo-result', 'aria-live': 'polite' });
-    const btn = el('button', { class: 'btn btn-sm', onclick: replay, disabled: !run }, icon('scan'), el('span', {}, 'Analyze'));
-    const source = run ? (pick.model ? `${pick.model.label}'s saved result for this frame` : 'The saved result for this frame')
-      : 'No saved result for this frame yet';
-    let busy = false;
-    function replay() {                              // replays the saved result: no model is called
-      if (busy || !run) return;
-      busy = true; btn.disabled = true; result.className = 'demo-result'; result.textContent = `Checking ${plural(zones.length, 'zone')}`;
-      const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1200;
-      const frame = now => {
-        const p = Math.min(1, (now - t0) / dur);
-        later.querySelector('svg').replaceWith(p < 1 ? storySvg(s, zones, { faint: true, scanX: p * s.w })
-          : storySvg(s, zones, { faint: true, hot: pick.zone, box: pick.box }));
-        if (p < 1) return requestAnimationFrame(frame);
-        busy = false; btn.disabled = false;
-        btn.replaceChildren(icon('replay'), el('span', {}, 'Replay'));
-        const flagged = pick.zone ? [pick.zone] : [...new Set(answeredModels(run).flatMap(m => m.flagged))];
-        result.className = 'demo-result' + (flagged.length ? ' alert' : '');
-        result.replaceChildren(flagged.length ? el('span', { class: 'dot flag' }) : glyph('ok', 'Clear'),
-          flagged.length ? `${listText(flagged)} · foreign item` : 'Nothing found');
-      };
-      requestAnimationFrame(frame);
-    }
-    const open = el('button', { class: 'link story-open', onclick: () => {
-      savePrefs({ camera: cam.id, view: { ...(state.prefs.view || {}), [cam.id]: s.id } });
-      renderSidebar(); renderMain(); goto('console');
-    } }, `${cam.name} · Scenario ${cam.scenarios.indexOf(s) + 1}`);
-    check = step('3', 'Check the shelf', later, [el('div', { class: 'demo-row' }, btn, result), el('p', { class: 'story-source' }, source, ' · ', open)]);
-  } else {
-    check = step('3', 'Check the shelf', photo(cam.baseline, storySvg(cam.baseline, zones, { faint: true }), cam.name),
-      el('p', {}, 'Add a later photo of this shelf in the console'));
+  const chapters = storyChapters();
+  if (!chapters.length) {
+    $('#phone').replaceChildren();
+    $('#chapter-list').replaceChildren(el('p', { class: 'muted' }, 'No saved checks yet. Analyze a few frames in the console to tell the story'));
+    return;
   }
+  $('#phone').replaceChildren(...storyPhone(chapters));
+  const nodes = chapters.map(storyChapter);
+  $('#chapter-list').replaceChildren(...nodes);
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) e.target.replay(); else e.target.reset();
+  }), { threshold: 0.6 });
+  nodes.forEach(n => io.observe(n));
 
-  $('#story').replaceChildren(
-    el('ol', { class: 'story-steps' },
-      step('1', 'Pick a camera', storyFeeds(cam), el('p', {}, 'Save a photo of a correctly stocked shelf')),
-      step('2', 'Draw zones', photo(cam.baseline, storySvg(cam.baseline, zones, { draft: zones.length - 1 }), `${cam.name} with its zones`),
-        el('p', {}, 'Outline each product area once')),
-      el('li', { class: 'story-gap', 'aria-hidden': 'true' }, icon('clock', 14)),
-      check),
-    el('div', { class: 'rail', 'aria-label': 'Timeline' },
-      el('div', { class: 'rail-seg setup' }, el('span', { class: 'rail-dot' }), el('span', {}, 'Setup')),
-      el('div', { class: 'rail-seg later' }, icon('clock', 14), el('span', {}, 'Later')),
-      el('div', { class: 'rail-seg check' }, el('span', { class: 'rail-dot' }), el('span', {}, 'Check'))));
+  const down = $('#step-down');
+  down.hidden = false;
+  down.addEventListener('click', stepDown);
+  const update = () => {                              // shown while page 1 is on screen, with the next step named
+    const r = $('#overview').getBoundingClientRect();
+    down.classList.toggle('off', r.bottom < innerHeight * .6);
+    const last = nodes.at(-1).getBoundingClientRect();
+    down.setAttribute('aria-label', last.top + last.height / 2 <= innerHeight / 2 + 40 ? 'Open console' : 'Next saved check');
+  };
+  addEventListener('scroll', update, { passive: true });
+  update();
 }
 
 // ---------------------------------------------------------------- state
@@ -274,6 +324,22 @@ function savePrefs(patch) {
 const runModels = run => run ? run.models.filter(m => shownKeys().includes(m.key)) : [];
 const answeredModels = run => runModels(run).filter(m => m.status === 'done' && m.zones.some(z => z.foreign_item != null));
 const flagCount = run => answeredModels(run).filter(m => m.alert).length;
+// The reference answer (data/labels.json, checked by the project owner) for a run on the image it was made on.
+// A model's answer is right when it flags exactly those zones; a single-zone run is judged on that zone only.
+function referenceFor(key, run) {
+  const ref = state.config.reference?.[key];
+  if (!ref || !run || run.image_changed) return null;
+  return run.zone_id ? ref.filter(z => z === run.zone_id) : ref;
+}
+function grade(m, ref) {
+  const flagged = m.flagged || [];
+  const falseAlarms = flagged.filter(z => !ref.includes(z)), missed = ref.filter(z => !flagged.includes(z));
+  return { ok: !falseAlarms.length && !missed.length, falseAlarms, missed };
+}
+const wrongModels = (key, run) => {
+  const ref = referenceFor(key, run);
+  return ref ? answeredModels(run).filter(m => !grade(m, ref).ok) : [];
+};
 function runStatus(run) {
   const ms = runModels(run);
   if (!run || !ms.length) return { st: 'none', text: 'Not analysed' };
@@ -301,21 +367,25 @@ function camStatus(cam) {
   if (!cam.scenarios.length) return { st: 'none', text: 'Baseline only' };
   const sts = cam.scenarios.map(s => runStatus(selectedRun(keyOf(cam.id, s.id))));
   const n = sts.filter(x => x.st === 'flag').length;
-  if (n) return { st: 'flag', text: cam.scenarios.length > 1 ? `${n} of ${cam.scenarios.length} flagged` : 'Flagged' };
-  return ['running', 'error', 'ok'].map(st => sts.find(x => x.st === st)).find(Boolean) || { st: 'none', text: 'Not analysed' };
+  const wrong = cam.scenarios.reduce((sum, s) => { const key = keyOf(cam.id, s.id); return sum + wrongModels(key, selectedRun(key)).length; }, 0);
+  const out = n ? { st: 'flag', text: cam.scenarios.length > 1 ? `${n} of ${cam.scenarios.length} scenarios flagged` : 'Flagged' }
+    : ['running', 'error', 'ok'].map(st => sts.find(x => x.st === st)).find(Boolean) || { st: 'none', text: 'Not analysed' };
+  return { ...out, wrong };
 }
 function renderSidebar() {
   const list = $('#cameras'), cur = currentCam(), rest = state.cameras.length - DEMO_CAMERAS;
   // the open camera always stays visible, even when it sits in the hidden part
   const open = !!state.prefs.cameras_open;
   const items = state.cameras.map((cam, i) => {
-    const { st, text } = camStatus(cam);
+    const { st, text, wrong } = camStatus(cam);
     const hidden = i >= DEMO_CAMERAS && !open && cam !== cur;
     const li = el('li', { class: 'cam' + (cam === cur ? ' cur' : ''), hidden, draggable: true, tabindex: 0, 'data-id': cam.id,
       'aria-current': cam === cur ? 'true' : null, title: 'Drag to reorder, or use Alt and an arrow key',
       onclick: () => selectCamera(cam.id), onkeydown: e => cameraKeys(e, cam, i) },
       el('img', { src: cam.thumbnail || cam.baseline.url, alt: '', loading: 'lazy', draggable: false }),
-      el('div', { class: 'cam-text' }, el('span', { class: 'cam-name' }, cam.name), el('span', { class: 'cam-meta' }, glyph(st, text), text)));
+      el('div', { class: 'cam-text' }, el('span', { class: 'cam-name' }, cam.name), el('span', { class: 'cam-meta' }, glyph(st, text), text),
+        wrong ? el('span', { class: 'cam-meta cam-wrong', title: 'Answers of the shown models that differ from the reference' },
+          glyph('error', 'Wrong'), `${plural(wrong, 'wrong answer')}`) : null));
     dragList(li, list, '.cam', 'y', orderCameras);
     return li;
   });
@@ -435,7 +505,7 @@ function renderMain() {
   const head = el('header', { class: 'cam-head' },
     el('h1', {}, cam.name),
     el('span', { class: 'meta mono' }, [plural(scenarioZones(cam, s).length, 'zone'), plural(cam.scenarios.length, 'scenario'),
-      flagged ? `${flagged} flagged` : null].filter(Boolean).join(' · ')),
+      flagged ? `${flagged} of ${cam.scenarios.length} flagged` : null].filter(Boolean).join(' · ')),
     el('button', { class: 'btn btn-ghost btn-sm add-scenario', onclick: () => openShelfForm(cam) }, icon('plus'), 'Add scenario'));
   main.replaceChildren(...[head, s ? filmstrip(cam, s) : null, scenarioView(cam, s)].filter(Boolean));
   const strip = main.querySelector('.strip-scen'), sel = strip?.querySelector('.thumb.sel');   // keep the selection in view, strip only
@@ -557,7 +627,8 @@ function resultsBar(cam, s, name, key, run) {
     return bar;
   }
   const missing = shownKeys().filter(k => !run.models.some(x => x.key === k));
-  bar.append(el('div', { class: 'rb-body' }, summary(run), evidence(run, m)));
+  const ref = referenceFor(key, run);
+  bar.append(el('div', { class: 'rb-body' }, summary(run, ref), evidence(run, m, ref)));
   if (JSON.stringify(displayedZones(cam, s, run)) !== JSON.stringify(scenarioZones(cam, s))) {
     bar.append(el('p', { class: 'rb-note muted' }, 'This result shows the zone boundaries used at the time of analysis.'));
   }
@@ -567,7 +638,7 @@ function resultsBar(cam, s, name, key, run) {
 }
 
 // run-level verdict, across the shown models; each flagged zone can be pinned on the images
-function summary(run) {
+function summary(run, ref) {
   const ms = runModels(run), answered = answeredModels(run), total = ms.length, pending = run.status === 'running';
   const done = ms.filter(x => x.status === 'done' || x.status === 'error').length;
   const failed = ms.filter(x => x.status === 'error' || (x.status === 'done' && !answered.includes(x))).length;
@@ -580,15 +651,20 @@ function summary(run) {
     return box;
   }
   if (zs.length) {
+    // name the models: "Foreign item" only when every model that answered agrees
+    const flaggers = answered.filter(x => x.flagged.length), quiet = answered.filter(x => !x.flagged.length);
+    const all = flaggers.length === answered.length && zs.every(z => count[z] === answered.length);
+    const who = listText(flaggers.map(x => x.label || modelLabel(x.key)));
     box.classList.add('flag');
-    box.append(el('h3', { class: 'verdict' }, `Foreign item in ${listText(zs)}`),
+    box.append(...[el('h3', { class: 'verdict' }, all ? `Foreign item in ${listText(zs)}` : `${who} ${flaggers.length === 1 ? 'flags' : 'flag'} ${listText(zs)}`),
+      quiet.length ? el('p', { class: 'sub' }, `${listText(quiet.map(x => x.label || modelLabel(x.key)))} found nothing`) : null,
       el('div', { class: 'votes' }, zs.map(z => {
         const pinned = state.pinned === z;
         return el('button', { class: 'vote' + (pinned ? ' pinned' : ''), 'aria-pressed': String(pinned), title: 'Show on the images',
           onmouseenter: () => setFocus(z), onmouseleave: () => setFocus(null),
           onclick: () => { state.pinned = pinned ? null : z; renderMain(); } },
           el('span', { class: 'tag mono flag' }, z), `${count[z]} of ${total}`);
-      })));
+      }))].filter(Boolean));
   } else if (answered.length) {
     box.classList.add('ok');
     box.append(el('h3', { class: 'verdict' }, glyph('ok', 'Clear'), pending ? 'Nothing found so far' : 'Nothing found'));
@@ -600,7 +676,22 @@ function summary(run) {
   }
   const line = pending ? `${done} of ${total} models done` : answered.length && answered.length < total ? `${answered.length} of ${total} answered · ${failed} failed` : null;
   if (line) box.append(el('p', { class: 'sub' + (failed && !pending ? ' warn-text' : '') }, line));
+  if (ref && answered.length) box.append(referenceCheck(answered, ref));
   return box;
+}
+
+// each shown model's answer against the reference: right, false alarm (flagged a zone that is fine) or missed
+function referenceCheck(answered, ref) {
+  return el('div', { class: 'refcheck' },
+    el('p', { class: 'sub' }, 'Reference answer: ', el('b', {}, ref.length ? `foreign item in ${listText(ref)}` : 'nothing foreign')),
+    el('div', { class: 'ref-chips' }, answered.map(m => {
+      const g = grade(m, ref), name = m.label || modelLabel(m.key);
+      const text = g.ok ? 'right' : [g.falseAlarms.length && `false alarm in ${listText(g.falseAlarms)}`,
+        g.missed.length && `missed ${listText(g.missed)}`].filter(Boolean).join(', ');
+      return el('span', { class: 'ref-chip ' + (g.ok ? 'ok' : 'bad'), title: g.ok ? 'Matches the reference'
+        : g.falseAlarms.length ? 'False positive: flagged a zone with no foreign item' : 'False negative: missed a foreign item' },
+        glyph(g.ok ? 'ok' : 'error', g.ok ? 'Right' : 'Wrong'), el('b', {}, name), ` ${text}`);
+    })));
 }
 
 function modelStatus(r) {
@@ -648,19 +739,17 @@ function modelMenu() {
   if (state.menuOpen) toggle(true);
   return wrap;
 }
-// does the ratio hold? the two halves of the frames, and the earlier benchmark set (other images, another day)
+// does the ratio hold? the two halves of the saved scenario frames
 function costCheck(rc) {
   const keys = state.config.models.map(m => m.key).filter(k => rc.models[k] && k !== rc.base);
   const half = Math.floor(rc.frames / 2);                // as summarize() splits them
   const cols = [[`Frames 1–${half}`, k => rc.models[k].halves[0]], [`${half + 1}–${rc.frames}`, k => rc.models[k].halves.at(-1)]];
-  const bench = rc.benchmark?.relative;
-  if (bench) cols.push([`${Math.min(...Object.values(rc.benchmark.runs))} cases`, k => bench[k]]);
   return el('details', { class: 'menu-foot' },
     el('summary', {}, icon('chevron', 14), 'Does it hold?'),
     el('table', { class: 'ct' },
       el('thead', {}, el('tr', {}, el('th', {}, ''), cols.map(([h]) => el('th', { class: 'num' }, h)))),
       el('tbody', {}, keys.map(k => el('tr', {}, el('td', {}, modelLabel(k)), cols.map(([, f]) => el('td', { class: 'num mono' }, times(f(k)))))))),
-    el('p', { class: 'muted small' }, `Billed cost of real runs: ${rc.frames} scenario frames, then the benchmark set. Gemini moves most, as its cost follows how much it writes.`));
+    el('p', { class: 'muted small' }, `Billed cost of real runs on the ${rc.frames} scenario frames of these cameras. Gemini moves most, as its cost follows how much it writes.`));
 }
 function setShown(key, on) {
   const keys = new Set(shownKeys());
@@ -671,7 +760,7 @@ function setShown(key, on) {
 }
 
 // the selected model's own answer
-function evidence(run, m) {
+function evidence(run, m, ref) {
   const label = modelLabel(selModel());
   const box = el('div', { class: 'evidence', 'aria-label': `${label} answer` });
   const line = (cls, text) => box.append(el('p', { class: `model-line ${cls}` }, el('b', {}, label), ` · ${text}`));
@@ -680,7 +769,12 @@ function evidence(run, m) {
   if (m.status === 'error') { line('warn-text', 'failed, see details'); return box; }
   if (m.zones.every(z => z.foreign_item == null)) { line('warn-text', 'no answer'); return box; }
   const hot = m.zones.filter(z => z.foreign_item);
-  if (!hot.length) { line('muted', `no flags in ${plural(m.zones.length, 'zone')}`); return box; }
+  const missed = ref && m.status === 'done' ? grade(m, ref).missed : [];
+  if (!hot.length) {
+    line('muted', `no flags in ${plural(m.zones.length, 'zone')}`);
+    if (missed.length) box.append(el('p', { class: 'model-line miss' }, `Missed: the reference has a foreign item in ${listText(missed)}`));
+    return box;
+  }
   line('', `${plural(hot.length, 'zone')} flagged`);
   for (const z of hot) {
     const pinned = state.pinned === z.zone_id;
@@ -688,9 +782,11 @@ function evidence(run, m) {
       onmouseenter: () => setFocus(z.zone_id), onmouseleave: () => setFocus(null),
       onclick: () => { state.pinned = pinned ? null : z.zone_id; renderMain(); } },
       el('span', { class: 'tag mono flag' }, z.zone_id),
-      el('span', { class: 'finding-text' }, z.reason || 'An item that is not this zone\'s product'),
+      el('span', { class: 'finding-text' }, ref && !ref.includes(z.zone_id) ? el('span', { class: 'false-alarm', title: 'False positive: the reference has no foreign item here' }, 'False alarm') : null,
+        z.reason || 'An item that is not this zone\'s product'),
       el('span', { class: 'score mono', title: 'Chance of a foreign item' }, pct(z.score))));
   }
+  if (missed.length) box.append(el('p', { class: 'model-line miss' }, `Also missed: ${listText(missed)}`));
   return box;
 }
 
@@ -818,6 +914,8 @@ async function start() {
   addEventListener('resize', () => { clearTimeout(start.rz); start.rz = setTimeout(refreshOverlays, 150); });
 
   $('#to-console').addEventListener('click', () => goto('console'));
+  $('#hero-console').addEventListener('click', () => goto('console'));
+  $('#to-story').addEventListener('click', () => $('#chapter-list .chapter')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   $('#add-shelf').addEventListener('click', () => openShelfForm());
   $('#to-overview').addEventListener('click', () => goto('overview'));
   $('#report-to-console').addEventListener('click', () => goto('console'));

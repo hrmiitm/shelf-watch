@@ -1,0 +1,448 @@
+{
+  "id": "a-20261210-112837-cd8d",
+  "camera": "pair-09",
+  "scenario": "current_2",
+  "image_sha": "b5541bdcd3819faa",
+  "baseline_sha": "1f3a490d6703356e",
+  "created": "2026-12-10T11:28:37+05:30",
+  "finished": "2026-12-10T11:29:01+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "zones": [
+    {
+      "zone_id": "Z01",
+      "polygon": [
+        [
+          0.003,
+          0.091
+        ],
+        [
+          0.383,
+          0.091
+        ],
+        [
+          0.383,
+          0.481
+        ],
+        [
+          0.003,
+          0.481
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z02",
+      "polygon": [
+        [
+          0.386,
+          0.102
+        ],
+        [
+          0.988,
+          0.102
+        ],
+        [
+          0.988,
+          0.676
+        ],
+        [
+          0.386,
+          0.676
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z03",
+      "polygon": [
+        [
+          0.028,
+          0.721
+        ],
+        [
+          0.357,
+          0.721
+        ],
+        [
+          0.357,
+          0.893
+        ],
+        [
+          0.028,
+          0.893
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z04",
+      "polygon": [
+        [
+          0.37,
+          0.712
+        ],
+        [
+          0.721,
+          0.712
+        ],
+        [
+          0.721,
+          0.895
+        ],
+        [
+          0.37,
+          0.895
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z05",
+      "polygon": [
+        [
+          0.00561,
+          0.48346
+        ],
+        [
+          0.37581,
+          0.48346
+        ],
+        [
+          0.37581,
+          0.70121
+        ],
+        [
+          0.00561,
+          0.70121
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z06",
+      "polygon": [
+        [
+          0.74322,
+          0.70032
+        ],
+        [
+          0.99706,
+          0.70032
+        ],
+        [
+          0.99706,
+          0.90246
+        ],
+        [
+          0.74322,
+          0.90246
+        ]
+      ]
+    }
+  ],
+  "zone_id": null,
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-09-current_2-clef-20261210-112837-3c6d",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.0759,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.9161,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.2674,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.3451,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.1002,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.2365,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00083808,
+      "cost_estimated": false,
+      "latency_ms": 3978,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-09-current_2-jev-20261210-112837-5f65",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.96,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.14,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.16,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.08,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.12,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00029807,
+      "cost_estimated": false,
+      "latency_ms": 2767,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-09-current_2-qwen-20261210-112837-a06e",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items detected.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            640,
+            213,
+            742,
+            247
+          ],
+          "reason": "Single carrot misplaced in beet zone.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same carrots, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same leeks, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same kale, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same carrots, no foreign items.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00066332,
+      "cost_estimated": false,
+      "latency_ms": 24293,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-09-current_2-gemini-20261210-112837-9281",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.28,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Matches baseline products.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.74,
+          "score_type": "self_reported",
+          "box": [
+            660,
+            213,
+            755,
+            235
+          ],
+          "reason": "An out-of-place carrot rests on the beet stems.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.26,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "No foreign produce detected.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.27,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Arrangement matches baseline leeks.",
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.26,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Shelf contents match baseline kale.",
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.28,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Bunched carrots match baseline inventory.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.006402,
+      "cost_estimated": false,
+      "latency_ms": 14340,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

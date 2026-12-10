@@ -28,7 +28,7 @@ from PIL import Image
 
 from core.config import ROOT, load_config, load_secrets
 from core.factory import make_settings
-from webapp.report import PUBLIC, build_report, relative_cost, usable
+from webapp.report import PUBLIC, build_report, reference, relative_cost, usable
 from webapp.runner import model_list
 from webapp.store import Store
 
@@ -81,6 +81,7 @@ def export(store: Store, out: Path, cfg: Any, settings: Any, secrets: Any = None
         "threshold": settings.threshold,
         "dry_run": False,
         "relative_cost": relative_cost(cfg),
+        "reference": reference(store),
     }
     for name, value in (("config", config), ("cameras", cameras), ("history", history), ("prefs", prefs),
                         ("report", build_report(store, cfg))):  # fmt: skip

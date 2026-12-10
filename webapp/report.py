@@ -1,73 +1,33 @@
 """Saved results shared by the live app and the static site: the "Original results" page and the relative cost.
 
-Everything here is read from stored runs; nothing is estimated or made up. The live server builds it on request
-(/api/report) and the static export writes the same dict to snapshot/report.json.
+Everything here is read from stored runs of the showcase cameras and the reference labels in data/labels.json;
+nothing is estimated or made up. The live server builds it on request (/api/report) and the static export writes
+the same dict to snapshot/report.json.
 """
 
 from __future__ import annotations
 
-import csv
 import json
-from pathlib import Path
-from statistics import mean
+from datetime import datetime
 from typing import Any
 
 from core.config import ROOT, AppConfig
 from webapp.runner import model_list
-from webapp.store import Store
+from webapp.store import Store, file_sha
 
-# The final 30-case benchmark runs (run_bench.py --run-id ...), one per model and mode.
-BENCHMARK_RUNS = {"clef": "final-clef", "jev": "final-jev", "qwen": "final-qwen", "gemini": "final-gemini38"}
 # The static site in the repository; GitHub Pages deploys this folder.
 PUBLIC = ROOT / "public"
 
 
 def relative_cost(cfg: AppConfig) -> dict[str, Any] | None:
-    """Cost of each model relative to the cheapest, from the cost study (python -m webapp.cost_study)."""
+    """Cost of each model per frame relative to the cheapest, from the cost study on the showcase cameras
+    (python -m webapp.cost_study). The study's benchmark comparison stays on disk and is not shown."""
     path = ROOT / cfg.results_dir / "cost_study" / "summary.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-
-
-def benchmark(results_dir: Path, cfg: AppConfig) -> list[dict[str, Any]]:
-    """One row per model and mode, from each final run's summary.csv. Missing runs are left out.
-
-    The per-case CSVs hold the test set's labels and stay out of git. Without them (a fresh clone) the rows already
-    published in public/ are kept, so a rebuild never drops the benchmark.
-    """
-    rows = _benchmark_from_runs(results_dir, cfg)
-    published = PUBLIC / "snapshot" / "report.json"
-    if not rows and published.is_file():
-        rows = json.loads(published.read_text(encoding="utf-8")).get("benchmark", [])
-    return rows
-
-
-def _benchmark_from_runs(results_dir: Path, cfg: AppConfig) -> list[dict[str, Any]]:
-    rows_out = []
-    for m in model_list(cfg):
-        for mode in ("whole", "pairs"):
-            path = results_dir / f"{BENCHMARK_RUNS.get(m['key'], m['key'])}-{mode}" / "summary.csv"
-            if not path.is_file():
-                continue
-            with path.open(encoding="utf-8", newline="") as f:
-                rows = list(csv.DictReader(f))
-            alerts = [r for r in rows if r["expected_alert"] == "True"]
-            rows_out.append({
-                "model": m["key"],
-                "mode": mode,
-                "cases": len(rows),
-                "alerts": len(alerts),
-                "fully_correct": sum(
-                    r["outcome"] == "TN"
-                    or (r["outcome"] == "TP" and r["primary_flagged"] == "True" and int(r["other_zones_flagged"]) == 0)
-                    for r in rows
-                ),
-                "detected": sum(r["outcome"] == "TP" for r in rows),
-                "right_zone": sum(r["primary_flagged"] == "True" for r in alerts),
-                "false_alerts": sum(r["outcome"] == "FP" for r in rows),
-                "cost_usd": round(sum(float(r["cost_usd"]) for r in rows), 6),
-                "mean_seconds": round(mean(float(r["latency_ms"]) for r in rows) / 1000, 1),
-            })  # fmt: skip
-    return rows_out
+    if not path.is_file():
+        return None
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    summary.pop("benchmark", None)
+    return summary
 
 
 def usable(run: dict[str, Any]) -> bool:
@@ -80,37 +40,70 @@ def usable(run: dict[str, Any]) -> bool:
     )
 
 
-def showcase(store: Store, cfg: AppConfig) -> list[dict[str, Any]]:
-    """The newest usable run per camera and scenario, in the console's order, with each model's verdict."""
-    keys = [m["key"] for m in model_list(cfg)]
-    newest: dict[tuple[str, str], dict[str, Any]] = {}
-    for run in store.history():  # newest first
-        if usable(run):
-            newest.setdefault((run["camera"], run["scenario"]), run)
-    out = []
-    for cam in store.cameras():
-        for i, s in enumerate(cam["scenarios"]):
-            run = newest.get((cam["id"], s["id"]))
-            if not run:
-                continue
-            models = {}
-            for m in run["models"]:
-                if m["key"] not in keys:
-                    continue
-                answered = m["status"] == "done" and any(z.get("foreign_item") is not None for z in m["zones"])
-                models[m["key"]] = {
-                    "status": ("flagged" if m.get("alert") else "clear") if answered else "no answer",
-                    "zones": m.get("flagged") or [],
-                }
-            out.append({"camera": cam["id"], "camera_name": cam["name"], "scenario": s["id"],
-                        "scenario_name": f"Scenario {i + 1}", "run": run["id"], "created": run["created"],
-                        "models": models})  # fmt: skip
+def labels(store: Store) -> dict[str, Any]:
+    """Reference answers in data/labels.json, keyed "camera/scenario". Used only here, to score saved verdicts;
+    the runner never reads this file, so no model sees it."""
+    path = store.data_dir / "labels.json"
+    return json.loads(path.read_text(encoding="utf-8")).get("scenarios", {}) if path.is_file() else {}
+
+
+def reference(store: Store) -> dict[str, list[str]]:
+    """The reference answer per "camera/scenario" (its foreign zones), for labels made on the image now on disk.
+    The console shows it next to each model's answer to point out false alarms and misses; never sent to a model."""
+    out = {}
+    for key, mark in labels(store).items():
+        camera, scenario = key.split("/")
+        try:
+            if file_sha(store.scenario_path(camera, scenario)) == mark["image_sha"]:
+                out[key] = sorted(mark["foreign_zones"])
+        except KeyError:
+            continue
     return out
+
+
+def accuracy(store: Store, cfg: AppConfig, study: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Share of labelled frames each model got exactly right (same set of flagged zones as the label), scored on
+    the runs the cost study measured: the first complete run per frame between its "since" and "generated" times.
+    A label is skipped when its image no longer matches the file on disk."""
+    marks = labels(store)
+    if not marks or not study or not study.get("since"):
+        return None
+    t0, t1 = datetime.fromisoformat(study["since"]), datetime.fromisoformat(study["generated"])
+    keys = [m["key"] for m in model_list(cfg)]
+    right = dict.fromkeys(keys, 0)
+    scored: list[str] = []
+    for key, mark in marks.items():
+        camera, scenario = key.split("/")
+        try:
+            if file_sha(store.scenario_path(camera, scenario)) != mark["image_sha"]:
+                continue
+        except KeyError:
+            continue
+        runs = [
+            run
+            for run in store.history(camera, scenario)
+            if usable(run) and t0 <= datetime.fromisoformat(run["created"]) <= t1
+        ]
+        run = next((r for r in reversed(runs) if all(m["status"] == "done" for m in r["models"])), None)
+        if not run:
+            continue
+        scored.append(key)
+        want = sorted(mark["foreign_zones"])
+        for m in run["models"]:
+            if m["key"] in right and sorted(m.get("flagged") or []) == want:
+                right[m["key"]] += 1
+    if not scored:
+        return None
+    return {
+        "frames": len(scored),
+        "reviewed": sum(bool(marks[k].get("reviewed")) for k in scored),
+        "uncertain": sum(marks[k].get("confidence") == "low" and not marks[k].get("reviewed") for k in scored),
+        "models": {k: {"correct": right[k], "pct": round(100 * right[k] / len(scored), 1)} for k in keys},
+    }
 
 
 def build_report(store: Store, cfg: AppConfig) -> dict[str, Any]:
     return {
         "models": [{"key": m["key"], "label": m["label"]} for m in model_list(cfg)],
-        "benchmark": benchmark(ROOT / cfg.results_dir, cfg),
-        "showcase": showcase(store, cfg),
+        "accuracy": accuracy(store, cfg, relative_cost(cfg)),
     }

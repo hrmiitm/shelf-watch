@@ -27,12 +27,12 @@ engines importable and UI-agnostic: `core.factory.build_engine` → `await engin
 
 - All four models completed the 30-case benchmark in both modes. Gemini scored 30/30 in each, with Qwen at
   28/30 in each. See AGENTS.md section 8 and `results/final-*/summary.md` for scores, costs and failure patterns.
-- Shelf Watch has a walkthrough and a console with 12 cameras and 21 unlabelled scenarios, all analysed.
+- Shelf Watch has a walkthrough and a console with 12 cameras and 21 scenarios, all analysed.
   `uv run python -m webapp` runs it locally with real calls; Ctrl+C writes the read-only copy into `public/`, which
   GitHub Actions deploys to https://hrmiitm.github.io/shelf-watch/ on push. One branch, `main`, holds everything.
   Both versions show only real saved results; every Analyze click is a new model call (`Cache-Control: no-cache`).
-- The model chooser reads `results/cost_study/summary.json`. Across the showcase scenarios, Clef cost 2.48×,
-  Qwen 2.59× and Gemini 35.32× relative to Jev. The study excludes gateway cache replays.
+- The model chooser reads `results/cost_study/summary.json`, from a fresh rerun of all four models on all 21
+  scenarios (2026-12-10, $0.21, no cache replays): per frame Clef 2.65×, Qwen 2.54× and Gemini 33.93× Jev.
 
 ## Hard rules
 
@@ -45,7 +45,9 @@ engines importable and UI-agnostic: `core.factory.build_engine` → `await engin
   - Fix settings before a run, and compare models under identical settings and prompts.
   - Report every run, including failures. Use `--redo-errors` only for infrastructure errors, never for wrong answers.
   - See AGENTS.md section 5.
-- **The labelled benchmark dataset is read-only.** Keep the showcase images and zones in `data/` unlabelled.
+- **The labelled benchmark dataset is read-only.** The only answer key in `data/` is `data/labels.json` (added at
+  the user's request): reference answers for the 21 showcase scenarios, checked by the project owner, read only by
+  `webapp/report.py` to score saved verdicts. Never pass it to a model or tune anything on it.
 - **Secrets live only in `.env`.**
   - Never log, print or save them; saved requests show headers as `<redacted>`.
   - Never ask for keys or tokens in chat.

@@ -2,6 +2,9 @@
 
     uv run python -m webapp.cost_study --budget-usd 0.25     # real calls; resumable, stops before the cap
     uv run python -m webapp.cost_study --summary-only        # recompute summary.json from what is stored
+    uv run python -m webapp.cost_study --store results/webapp --rerun --budget-usd 0.40
+                                     # every model again on every frame, in the app's own store; the console then
+                                     # shows these runs, and summary.json is computed from them alone
 
 Everything stays in results/cost_study/ (analyses/ and runs/, as in the web app). summary.json holds, per model:
 the cost relative to the cheapest model, its spread across frames and across the two halves of the frames, a check of
@@ -20,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -30,24 +34,36 @@ from webapp.runner import ESTIMATE_PER_ANALYSIS_USD, model_list, start_analysis
 from webapp.store import Store, now_iso
 
 
-def run_study(store: Store, cfg: AppConfig, budget_usd: float) -> None:
+def run_study(store: Store, cfg: AppConfig, budget_usd: float, since: str | None = None) -> None:
+    """One complete analysis per frame (all models, one new call each). Frames that already have a complete analysis
+    (made at or after `since`, when given) are skipped, so a stopped study resumes. Each new analysis becomes the
+    frame's selected run in the store's prefs, which is what the console shows."""
     secrets = load_secrets()
     settings = make_settings(cfg)
     resolve_endpoint(cfg, secrets, strict=True)
     keys = [m["key"] for m in model_list(cfg)]
+    start = store.spent_usd()
     for cam in store.cameras():
         for s in cam["scenarios"]:
-            if any(_complete(a, keys) for a in store.history(cam["id"], s["id"])):
+            if any(_complete(a, keys) for a in _since(store.history(cam["id"], s["id"]), since)):
                 continue
-            spent = store.spent_usd()
+            spent = store.spent_usd() - start
             if spent + ESTIMATE_PER_ANALYSIS_USD > budget_usd:
                 print(f"stop: ${spent:.4f} spent, cap ${budget_usd:.2f}")
                 return
             rec = start_analysis(store, cfg, secrets, settings, cam["id"], s["id"], wait=True)
+            store.update_prefs({"runs": {**store.prefs().get("runs", {}), f"{cam['id']}/{s['id']}": rec["id"]}})
             costs = " ".join(f"{m['key']}=${m.get('cost_usd') or 0:.5f}" for m in rec["models"])
             errors = [f"{m['key']}: {m['error']}" for m in rec["models"] if m["status"] == "error"]
             print(f"{cam['id']}/{s['id']}: {costs}" + (f"  ERRORS {errors}" if errors else ""))
-    print(f"done: ${store.spent_usd():.4f} spent in this study")
+    print(f"done: ${store.spent_usd() - start:.4f} spent in this study")
+
+
+def _since(history: list[dict[str, Any]], since: str | None) -> list[dict[str, Any]]:
+    if not since:
+        return history
+    t0 = datetime.fromisoformat(since)
+    return [a for a in history if datetime.fromisoformat(a["created"]) >= t0]
 
 
 def _complete(a: dict[str, Any], keys: list[str]) -> bool:
@@ -72,7 +88,7 @@ def _ratio_stats(per_frame: list[dict[str, float]], key: str, base: str) -> dict
     return {"median": statistics.median(ratios), "min": min(ratios), "max": max(ratios)}
 
 
-def summarize(store: Store, cfg: AppConfig) -> dict[str, Any]:
+def summarize(store: Store, cfg: AppConfig, since: str | None = None) -> dict[str, Any]:
     models = model_list(cfg)
     keys = [m["key"] for m in models]
     key_of = {m["model"]: m["key"] for m in models}
@@ -83,7 +99,7 @@ def summarize(store: Store, cfg: AppConfig) -> dict[str, Any]:
     for cam in store.cameras():
         for s in cam["scenarios"]:
             fresh = []
-            for a in reversed(store.history(cam["id"], s["id"])):  # oldest first
+            for a in reversed(_since(store.history(cam["id"], s["id"]), since)):  # oldest first
                 if not _complete(a, keys):
                     continue
                 ids = _generation_ids(store, a)
@@ -106,6 +122,7 @@ def summarize(store: Store, cfg: AppConfig) -> dict[str, Any]:
         "generated": now_iso(),
         "base": base,
         "frames": len(frames),
+        "since": since,
         "cached_replays": replays,
         "models": {},
     }
@@ -158,13 +175,19 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--budget-usd", type=float, default=0.25, help="stop before the study's spend passes this")
     p.add_argument("--summary-only", action="store_true", help="no calls: recompute summary.json")
+    p.add_argument("--store", type=Path, help="store to run in and summarize (default results/cost_study)")
+    p.add_argument("--rerun", action="store_true", help="analyse every frame again; prints the --since to resume")
+    p.add_argument("--since", help="count only analyses made at or after this ISO time")
     a = p.parse_args()
     cfg = load_config()
     out_dir = ROOT / cfg.results_dir / "cost_study"
-    store = Store(ROOT / "data", out_dir)
+    store = Store(ROOT / "data", (a.store or out_dir).resolve())
+    since = a.since or (now_iso() if a.rerun else None)
+    if a.rerun and not a.since:
+        print(f"rerun from {since} (resume with --since {since})")
     if not a.summary_only:
-        run_study(store, cfg, a.budget_usd)
-    summary = summarize(store, cfg)
+        run_study(store, cfg, a.budget_usd, since)
+    summary = summarize(store, cfg, since)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 

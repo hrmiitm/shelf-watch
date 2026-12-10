@@ -1,0 +1,309 @@
+{
+  "id": "a-20261210-111939-922d",
+  "camera": "pair-02",
+  "scenario": "current",
+  "image_sha": "9a7877bc7c03ec81",
+  "baseline_sha": "e32aa219f5138fe1",
+  "created": "2026-12-10T11:19:39+05:30",
+  "finished": "2026-12-10T11:19:57+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "zones": [
+    {
+      "zone_id": "Z01",
+      "polygon": [
+        [
+          0.003,
+          0.338
+        ],
+        [
+          0.28354,
+          0.07821
+        ],
+        [
+          0.45351,
+          0.10053
+        ],
+        [
+          0.5827,
+          0.13168
+        ],
+        [
+          0.61457,
+          0.13432
+        ],
+        [
+          0.603,
+          0.574
+        ],
+        [
+          0.60465,
+          0.89059
+        ],
+        [
+          0.60523,
+          0.9976
+        ],
+        [
+          0.004,
+          0.992
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z02",
+      "polygon": [
+        [
+          0.615,
+          0.038
+        ],
+        [
+          0.809,
+          0.021
+        ],
+        [
+          0.858,
+          0.211
+        ],
+        [
+          0.912,
+          0.561
+        ],
+        [
+          0.934,
+          0.982
+        ],
+        [
+          0.618,
+          0.991
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z03",
+      "polygon": [
+        [
+          0.825,
+          0.003
+        ],
+        [
+          0.999,
+          0.004
+        ],
+        [
+          0.997,
+          0.572
+        ],
+        [
+          0.944,
+          0.572
+        ],
+        [
+          0.873,
+          0.221
+        ]
+      ]
+    }
+  ],
+  "zone_id": null,
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-02-current-clef-20261210-111939-90e9",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.9748,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.0434,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.0633,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00059736,
+      "cost_estimated": false,
+      "latency_ms": 3021,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-02-current-jev-20261210-111939-7a28",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.03,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00023873,
+      "cost_estimated": false,
+      "latency_ms": 3110,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-02-current-qwen-20261210-111939-de54",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            282,
+            274,
+            486,
+            346
+          ],
+          "reason": "Zucchini in Brussels sprouts zone",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same zucchini, no foreign item",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same packaged corn, no foreign item",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00057508,
+      "cost_estimated": false,
+      "latency_ms": 17848,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-02-current-gemini-20261210-111939-111a",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            294,
+            207,
+            504,
+            318
+          ],
+          "reason": "a zucchini is resting on the brussels sprouts",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "only zucchinis present",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "only packaged corn present",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00332925,
+      "cost_estimated": false,
+      "latency_ms": 5792,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

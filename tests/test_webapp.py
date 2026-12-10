@@ -176,6 +176,16 @@ def test_cost_study_summary(cfg, secrets, store):
     save_ids(start_analysis(store, cfg, secrets, make_settings(cfg), "pair-02", "current", make, wait=True), "b")
     assert summarize(store, cfg)["cached_replays"] == 1  # new ids: a fresh run
 
+    # a rerun counts only what was analysed since it began
+    newest = store.history("pair-02", "current")[0]
+    for path in store.analyses_dir.glob("a-*.json"):  # the others were made a day earlier
+        if path.stem != newest["id"]:
+            rec = json.loads(path.read_text())
+            path.write_text(json.dumps({**rec, "created": "2026-12-09T09:00:00+05:30"}))
+    since = newest["created"]
+    rerun = summarize(store, cfg, since)
+    assert rerun["frames"] == 1 and rerun["since"] == since and summarize(store, cfg)["frames"] == 3
+
 
 def test_one_failing_model_does_not_stop_the_others(cfg, secrets, store):
     rec = start_analysis(
@@ -249,7 +259,7 @@ def test_http_routes(server):
     assert [m["label"] for m in cfg["models"]] == ["Clef", "Jev", "Qwen", "Gemini"]
     assert "relative_cost" in cfg  # null until the cost study has run
     report = json.loads(get(server + "/api/report")[2])
-    assert [m["key"] for m in report["models"]] == ["clef", "jev", "qwen", "gemini"] and report["showcase"] == []
+    assert [m["key"] for m in report["models"]] == ["clef", "jev", "qwen", "gemini"] and report["accuracy"] is None
     cams = json.loads(get(server + "/api/cameras")[2])
     _, ctype, png = get(server + cams[0]["scenarios"][0]["url"])
     assert ctype == "image/png" and png.startswith(b"\x89PNG")
@@ -362,9 +372,7 @@ def test_static_site_is_a_copy_of_the_live_data(cfg, secrets, store, data, tmp_p
     for url in [u for c in cams for u in (c["baseline"]["url"], c["thumbnail"], *(s["url"] for s in c["scenarios"]))]:
         assert not url.startswith("/") and (out / url.split("?")[0]).is_file()  # relative: works under a Pages path
     assert read("prefs") == {"camera_order": ["pair-02", "pair-01"], "runs": {"pair-01/current": real["id"]}}
-    assert [(r["camera"], r["scenario"], r["run"]) for r in read("report")["showcase"]] == [
-        ("pair-01", "current", real["id"])
-    ]
+    assert read("report")["accuracy"] is None  # no labels in this data folder
     assert read("config")["static"] and [m["key"] for m in read("config")["models"]] == [
         "clef",
         "jev",
@@ -378,6 +386,37 @@ def test_static_site_is_a_copy_of_the_live_data(cfg, secrets, store, data, tmp_p
     export(store, out, cfg, settings, secrets)  # rebuilding replaces the earlier site with the very same files
     assert files == {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
     assert read("config")["exported"] == real["created"]  # the newest saved result, not the build time
+
+
+def test_accuracy_scores_the_cost_study_runs_against_the_labels(cfg, secrets, store, data):
+    """Exact match of flagged zones per labelled frame, on the runs the cost study measured. The labels file sits in
+    the data folder but is not a camera, and the engines get only images and zones."""
+    from webapp.report import accuracy, reference
+    from webapp.store import file_sha
+
+    sha = lambda name: file_sha(data / "pair-01" / f"{name}.png")  # noqa: E731
+    marks = {"pair-01/current": {"image_sha": sha("current"), "foreign_zones": ["Z02"], "confidence": "high"},
+             "pair-01/current_2": {"image_sha": sha("current_2"), "foreign_zones": [], "confidence": "low"},
+             "pair-02/current": {"image_sha": "stale", "foreign_zones": ["Z01"]}}  # fmt: skip
+    (data / "labels.json").write_text(json.dumps({"scenarios": marks}))
+    assert [c["id"] for c in store.cameras()] == ["pair-01", "pair-02"]
+    FakeEngine.seen = []
+    settings = make_settings(cfg)
+    runs = [start_analysis(store, cfg, secrets, settings, "pair-01", s, factory(), wait=True)
+            for s in ("current", "current_2", "current")]  # fmt: skip
+    assert all(
+        set(z.model_dump()) == {"zone_id", "polygon", "display_name"} for s in FakeEngine.seen for z in s["zones"]
+    )
+
+    study = {"since": runs[0]["created"], "generated": runs[2]["created"]}
+    score = accuracy(store, cfg, study)
+    # the fake flags Z02 for vision models and nothing for decision models; pair-02 is skipped (image changed)
+    assert score["frames"] == 2 and score["uncertain"] == 1 and score["reviewed"] == 0
+    assert {k: v["correct"] for k, v in score["models"].items()} == {"clef": 1, "jev": 1, "qwen": 1, "gemini": 1}
+    assert score["models"]["qwen"]["pct"] == 50.0
+    assert accuracy(store, cfg, None) is None
+    # the console gets the reference answers for labels on the current image only
+    assert reference(store) == {"pair-01/current": ["Z02"], "pair-01/current_2": []}
 
 
 def test_every_analyze_click_is_a_new_call(cfg, secrets, store):

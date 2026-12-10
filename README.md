@@ -98,19 +98,28 @@ uv run python -m webapp static --serve           # ... and serve it at http://12
   (the models saw the PNGs). No raw requests or responses, settings or secrets are copied, and the build stops if a
   gateway token, gateway address or local path turns up in the output. There is no Analyze button; shelves, photos
   and zone edits a visitor adds stay in that browser.
-- Nothing shown is made up. Page 1 walks through one demo camera: its real zones and a saved model result for a later
-  frame (its Analyze button replays that result; no model is called), with a link to the same frame in the console.
+- Nothing shown is made up. Page 1 tells the story top down: the problem, an alert preview built from saved verdicts,
+  how the agent works, then three saved checks picked by rule from the saved runs (more than half of the models give
+  the vision model's answer: one zone flagged; several zones; none), each on a different camera. Each check replays its saved result whenever it
+  scrolls into view (no model is called), and the round button steps through them to the console.
 - The console lists one baseline per camera; the first four in the order are the demo set, the rest sit behind
   **More cameras**. Drag cameras and scenarios to reorder. The picked scenario is shown next to its baseline.
 - **Analyze all zones** (live) runs the chosen models at once; Jev and Gemini are chosen by default, and the models
   menu shows each one's cost relative to Jev. Double-click a frame to open the viewer: zoom, pan, **Edit zones**, and
   in live mode **Analyze selected zone**. Edited zones live in `results/webapp/zones/`; each analysis keeps the
   boundaries it used.
-- **Original results** shows the 30-case benchmark (from `results/final-*/summary.csv`) and the latest saved run for
-  every scenario; a row opens that scenario in the console.
+- **Original results** plots each model's frames right (y) against its cost per frame (x, linear or log), above a
+  table with the same numbers. The cost axis is relative to the cheapest model and log scale by default; no dollar
+  amounts are shown. Both come from the cost study's runs on these cameras; accuracy is scored against
+  `data/labels.json`. The labelled 30-case benchmark is not shown in the app; its results are in
+  [Results](#results-real-runs-2026-12-10-all-via-llm-foundry--openrouter).
+- **Reference check.** Where a scenario has a reference answer, the console shows it under the verdict and marks
+  each shown model: right, false alarm (flagged a zone with no foreign item) or missed. A false alarm is also tagged
+  on the model's finding, and the sidebar counts the shown models' wrong answers per camera. Counts follow the
+  models chosen in the model menu.
 - Light and dark mode follow the system until the theme button picks one.
-- Spend is summed from stored analyses (dry runs excluded); a new analysis is refused (HTTP 402) when it could pass
-  the cap.
+- The spend cap is for one session: what this run of the app spends (dry runs excluded). A new analysis is refused
+  (HTTP 402) when it could pass the cap.
 
 ### Publishing the static site
 
@@ -128,29 +137,49 @@ git add -A && git commit -m "Update saved results" && git push   # Actions deplo
   committed saved results.
 - Committed: code, `data/` (showcase cameras), `results/webapp/` without raw runs, `results/cost_study/summary.json`
   and `public/`. Never committed: `.env`, raw runs, and the benchmark's per-case files (they hold the test set's
-  labels). Without those files, a fresh clone keeps the benchmark rows already in `public/`.
+  labels).
 
 ### Relative cost
 
 ```bash
-uv run python -m webapp.cost_study --budget-usd 0.25   # real calls: every model once on every scenario
-uv run python -m webapp.cost_study --summary-only       # recompute from stored runs
+uv run python -m webapp.cost_study --store results/webapp --rerun --budget-usd 0.40   # real calls, see below
+uv run python -m webapp.cost_study --store results/webapp --since <time> --summary-only  # recompute from disk
 ```
 
-The models menu reads `results/cost_study/summary.json`. These ratios use provider-reported costs in whole mode,
-with Jev as the 1× baseline. The study covers all 21 showcase scenarios and excludes 41 cached analysis replays
-identified by generation ID. The earlier comparison uses 30 benchmark cases and one pilot result per model.
+`--rerun` runs every model once more on every scenario, straight into the app's store: each new analysis becomes the
+scenario's selected run, so the console, page 1 and Original results show it, and `summary.json` is computed from
+those runs alone. A stopped rerun resumes with the `--since` time it printed.
 
-| Model | All showcase scenarios | Scenarios 1–10 | Scenarios 11–21 | Earlier benchmark and pilot |
+Latest rerun (2026-12-10 11:19 IST): all 4 models on all 21 scenarios, whole mode, one new call each with
+`Cache-Control: no-cache` (0 cache replays, 0 errors), $0.2111 in total. Provider-reported cost per frame, with Jev
+as 1×:
+
+| Model | All 21 scenarios | Scenarios 1–10 | Scenarios 11–21 | Cost per frame |
 |---|---:|---:|---:|---:|
-| Jev | 1.00× | 1.00× | 1.00× | 1.00× |
-| Clef | 2.48× | 2.10× | 2.81× | 2.15× |
-| Qwen | 2.59× | 2.25× | 2.89× | 2.80× |
-| Gemini | 35.32× | 31.53× | 38.58× | 23.55× |
+| Jev | 1.00× | 1.00× | 1.00× | $0.00025 |
+| Clef | 2.65× | 2.66× | 2.64× | $0.00066 |
+| Qwen | 2.54× | 2.79× | 2.36× | $0.00064 |
+| Gemini | 33.93× | 32.16× | 35.28× | $0.00850 |
 
-Gemini had the widest spread on individual scenarios, from 13.37× to 115.12× Jev. The summary also compares
-reported costs with configured token prices. The largest differences were 12.50% for Clef and 23.66% for Qwen.
-Jev and Gemini matched the configured prices on the saved study runs.
+Gemini had the widest spread on single scenarios, from 11.8× to 103.2× Jev, because its cost follows how much it
+writes. Against tokens × configured price, the largest gaps were 12.5% for Clef and 26.1% for Qwen; Jev and Gemini
+matched. The first study (before the no-cache header) had to drop 41 cached replays and gave Clef 2.48×, Qwen 2.59×
+and Gemini 35.32×.
+
+Accuracy on the same runs, against `data/labels.json` (a frame is right when the set of flagged zones matches the
+label exactly):
+
+| Model | Frames right | Missed or wrong |
+|---|---:|---|
+| Gemini | 18 of 21 | Camera 04 s1, Camera 05 s2, Camera 07 s2 |
+| Jev | 17 of 21 | Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 10 s1 |
+| Qwen | 15 of 21 | Camera 01 s2, Camera 11 s2, Camera 04 s1, Camera 03 s2, Camera 10 s1, Camera 12 s1 |
+| Clef | 13 of 21 | Camera 02 s2, Camera 01 s2, Camera 04 s1, Camera 06 s1, Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 12 s1 |
+
+Claude suggested the labels from the images and zone outlines alone; the project owner then checked every
+scenario and has the final say (two changes: Camera 05 scenario 1 is clear, and Camera 03 scenario 2 has pasted-in
+jugs in Z01). Each entry keeps Claude's original
+suggestion under `suggested`.
 
 ## Output
 

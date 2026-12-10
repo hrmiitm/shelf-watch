@@ -1,0 +1,270 @@
+{
+  "id": "a-20261210-112632-e39a",
+  "camera": "pair-03",
+  "scenario": "current_2",
+  "image_sha": "11edb8c53b9be371",
+  "baseline_sha": "4994c9b87fa49b23",
+  "created": "2026-12-10T11:26:32+05:30",
+  "finished": "2026-12-10T11:26:50+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "zones": [
+    {
+      "zone_id": "Z01",
+      "polygon": [
+        [
+          0.02668,
+          0.26872
+        ],
+        [
+          0.97809,
+          0.22051
+        ],
+        [
+          0.98576,
+          0.64718
+        ],
+        [
+          0.02478,
+          0.51801
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z02",
+      "polygon": [
+        [
+          0.03069,
+          0.55077
+        ],
+        [
+          0.96931,
+          0.66154
+        ],
+        [
+          0.93435,
+          1.0
+        ],
+        [
+          0.54165,
+          1.0
+        ],
+        [
+          0.03494,
+          0.80311
+        ]
+      ]
+    },
+    {
+      "zone_id": "Z03",
+      "polygon": [
+        [
+          0.02785,
+          0.0
+        ],
+        [
+          0.98163,
+          0.0
+        ],
+        [
+          0.97442,
+          0.20513
+        ],
+        [
+          0.02302,
+          0.24923
+        ]
+      ]
+    }
+  ],
+  "zone_id": null,
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-03-current_2-clef-20261210-112632-e155",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.1052,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.0434,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.039,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00053928,
+      "cost_estimated": false,
+      "latency_ms": 2647,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-03-current_2-jev-20261210-112632-c200",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.28,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00021021,
+      "cost_estimated": false,
+      "latency_ms": 2279,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-03-current_2-qwen-20261210-112632-091b",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, slight rearrangement, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items, minor shift.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items, normal restock.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00051212,
+      "cost_estimated": false,
+      "latency_ms": 18098,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-03-current_2-gemini-20261210-112632-ead4",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            251,
+            293,
+            604,
+            605
+          ],
+          "reason": "different milk jugs pasted into this zone",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct milk jugs present",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct milk jugs present",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00619725,
+      "cost_estimated": false,
+      "latency_ms": 11506,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}
