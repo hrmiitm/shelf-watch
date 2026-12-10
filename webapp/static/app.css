@@ -680,7 +680,7 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 }
 
 /* guided tour: a glass spotlight, callouts and a pointer over the live page, with captions in a bar at the bottom.
-   The dimming is the spotlight's own outer shadow, so whatever it frames stays bright and clickable. */
+   The spotlight is a glowing ring only: the rest of the page is not dimmed. */
 .tour-btn svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .touring .tour-btn { display: none; }
 .tour-glass {
@@ -697,8 +697,8 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
   position: fixed; left: 50%; top: 50%; width: 0; height: 0; z-index: 70; pointer-events: none; border-radius: 14px;
   opacity: 0; --ring: var(--accent);
   background: linear-gradient(140deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 38%);
-  box-shadow: 0 0 0 200vmax rgba(9, 11, 16, .44), 0 0 0 1.5px rgba(255, 255, 255, .85),
-    0 0 0 6px color-mix(in srgb, var(--ring) 30%, transparent), 0 0 32px 4px color-mix(in srgb, var(--ring) 35%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 85%, transparent),
+    0 0 0 7px color-mix(in srgb, var(--ring) 22%, transparent), 0 0 32px 4px color-mix(in srgb, var(--ring) 30%, transparent);
   transition: left .65s var(--ease), top .65s var(--ease), width .65s var(--ease), height .65s var(--ease), opacity .45s var(--ease);
 }
 .tour-spot.on { opacity: 1; }
