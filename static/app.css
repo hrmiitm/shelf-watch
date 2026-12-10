@@ -242,6 +242,8 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
   background: color-mix(in srgb, var(--btn-ink) 14%, transparent); transition: transform .18s var(--ease);
 }
 .next:hover .next-circle { transform: translateY(2px); }
+.overview-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 24px; }
+.overview-actions .next { margin-top: 0; }
 
 /* ---------- page 2: console ---------- */
 .console { height: 100vh; display: grid; grid-template-columns: 256px minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); }
@@ -252,6 +254,8 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 /* cameras: the demo set first, the rest behind "More cameras" */
 .sidebar { overflow: auto; background: var(--card); border-right: 1px solid var(--line); }
 .sidebar-head { padding: 16px 16px 8px; }
+.sidebar-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sidebar-title .btn { height: 28px; padding-inline: 8px; }
 .sidebar-head h2 { font-size: 1rem; font-weight: 500; }
 .sidebar-head p { margin-top: 2px; font-size: 0.857rem; color: var(--muted); }
 .cameras { list-style: none; margin: 0; padding: 4px 8px 16px; display: flex; flex-direction: column; gap: 2px; }
@@ -279,6 +283,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 .cam-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 8px; }
 .cam-head h1 { font-size: 1.21rem; font-weight: 600; }
 .cam-head .meta { font-size: 0.821rem; color: var(--muted); }
+.cam-head .add-scenario { margin-left: auto; flex-shrink: 0; }
 
 /* scenario strip */
 .strip { width: fit-content; max-width: 100%; margin-bottom: 8px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
@@ -315,6 +320,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 .figure { position: relative; line-height: 0; border-radius: 8px; overflow: hidden; background: #111; width: fit-content; max-width: 100%; margin: 0 auto; }
 .figure img { display: block; max-width: 100%; width: auto; height: auto; max-height: max(260px, calc(100vh - 420px)); }
 .frame-preview img { max-height: max(280px, calc(100vh - 384px)); cursor: zoom-in; touch-action: manipulation; }
+.no-later-frame { align-self: center; text-align: center; padding: 16px; }
 .figure svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .figure .zone { fill: none; stroke: rgba(255, 255, 255, .92); stroke-width: 1.5; stroke-dasharray: 6 4; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .7)); }
@@ -370,10 +376,32 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 .viewer-notice { flex: 1 1 180px; font-size: 0.857rem; color: var(--flag); }
 .viewer-notice:empty { display: none; }
 .editor-overlay .zone { opacity: .45; }
-.editor-overlay .zone.focus { opacity: 1; }
+.editor-overlay .zone.focus { opacity: 1; pointer-events: fill; touch-action: none; cursor: move; }
 .zone-point { pointer-events: auto; touch-action: none; cursor: grab; fill: #fff; stroke: #2b59c3; stroke-width: 2; }
 .zone-point:active { cursor: grabbing; }
 .zone-point:focus-visible { fill: #c7d7fa; stroke-width: 3; }
+
+.shelf-dialog {
+  width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px);
+  padding: 0; color: var(--text); background: var(--card); border: 1px solid var(--line-2); border-radius: 14px;
+}
+.shelf-dialog::backdrop { background: rgba(12, 12, 15, .76); }
+.shelf-form { display: grid; gap: 12px; padding: 20px; }
+.shelf-form h2 { font-size: 1.2rem; font-weight: 600; }
+.shelf-name { display: grid; gap: 4px; }
+.shelf-name input { width: 100%; border: 1px solid var(--line-2); border-radius: 6px; padding: 8px; font: inherit; color: inherit; background: var(--card); }
+.photo-upload {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; position: relative; cursor: pointer;
+  padding: 12px; background: var(--raised); border: 1px dashed var(--line-2); border-radius: 8px;
+}
+.photo-upload b { font-weight: 600; }
+.photo-upload:hover, .photo-upload.upload-hover { border-color: var(--accent); background: var(--accent-soft); }
+.photo-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.photo-upload .muted, .upload-selection { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.photo-upload-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.upload-selection:empty, .import-notice:empty { display: none; }
+.import-notice { color: var(--flag); }
+.shelf-form footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 
 /* results: one compact bar under the images */
 .results { margin-top: 8px; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
@@ -487,6 +515,23 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 .errbox { margin: 24px; padding: 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn-ink); }
 .empty { color: var(--muted); }
 
+.report { max-width: 1152px; margin: 0 auto; padding: 20px 32px 32px; }
+.report .ov-bar { gap: 8px; }
+.report-intro { margin: 28px 0 20px; }
+.report-intro h1 { font-size: 2.25rem; line-height: 1.12; font-weight: 500; }
+.report-intro p { margin-top: 8px; color: var(--text-2); }
+.report-card { padding: 16px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.report-card h2 { font-size: 1.13rem; font-weight: 600; }
+.report-card p { margin: 4px 0 12px; }
+.report-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.report-card select { border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 8px; font: inherit; color: inherit; background: var(--card); }
+.report-table { overflow-x: auto; }
+.report-table table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.report-table th, .report-table td { padding: 8px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
+.report-table th { font-weight: 500; }
+.report-table thead th { color: var(--muted); }
+.report-flag { color: var(--flag); }
+
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
   background: var(--btn); color: var(--btn-ink); padding: 10px 14px; border-radius: 10px; font-size: 0.929rem; max-width: 80vw;
@@ -511,7 +556,7 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
   .rb-body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  .overview { padding-inline: 16px; }
+  .overview, .report { padding-inline: 16px; }
   .workflow { display: block; }
   .workflow-steps { display: grid; gap: 4px; margin-top: 8px; }
   .workflow-steps .icon:last-child { margin-left: auto; transform: none; }

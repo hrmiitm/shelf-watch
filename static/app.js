@@ -57,7 +57,8 @@ function icon(name, size = 16) {
 }
 
 async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), keepalive: path === '/api/prefs' });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
@@ -206,7 +207,7 @@ const camById = id => state.cameras.find(c => c.id === id);
 const currentCam = () => camById(state.prefs.camera) || state.cameras[0];
 const modelLabel = key => state.config.models.find(x => x.key === key)?.label || key;
 const live = () => !state.config.demo && !state.config.dry_run;
-const scenarioZones = (cam, s) => s.zones || cam.zones;
+const scenarioZones = (cam, s) => s?.zones || cam.zones;
 // models shown (and run): chosen in the model menu; Jev and Gemini by default
 function shownKeys() {
   const all = state.config.models.map(m => m.key);
@@ -232,16 +233,15 @@ function currentScenario(cam) {
   return cam.scenarios.find(s => flagCount(selectedRun(keyOf(cam.id, s.id))) > 0) || cam.scenarios[0] || null;
 }
 
-let prefPatch = {}, prefTimer;
+let prefSync = Promise.resolve();
 function savePrefs(patch) {
   Object.assign(state.prefs, patch);
-  if (state.config.demo) { localStorage.setItem('shelfwatch-demo-prefs', JSON.stringify(state.prefs)); return; }
-  Object.assign(prefPatch, patch);
-  clearTimeout(prefTimer);
-  prefTimer = setTimeout(async () => {
-    const p = prefPatch; prefPatch = {};
-    try { await api('/api/prefs', p); } catch (e) { toast(`Could not save preferences: ${e.message}`, true); }
-  }, 250);
+  if (state.config.demo) {
+    localStorage.setItem('shelfwatch-demo-prefs', JSON.stringify(state.prefs));
+    return Promise.resolve();
+  }
+  prefSync = prefSync.then(() => api('/api/prefs', patch)).catch(e => toast(`Could not save preferences: ${e.message}`, true));
+  return prefSync;
 }
 
 // ---------------------------------------------------------------- run status (shown models only)
@@ -272,6 +272,7 @@ function glyph(st, label) {
 
 // ---------------------------------------------------------------- sidebar: demo set first, the rest behind "More cameras"
 function camStatus(cam) {
+  if (!cam.scenarios.length) return { st: 'none', text: 'Baseline only' };
   const sts = cam.scenarios.map(s => runStatus(selectedRun(keyOf(cam.id, s.id))));
   const n = sts.filter(x => x.st === 'flag').length;
   if (n) return { st: 'flag', text: cam.scenarios.length > 1 ? `${n} of ${cam.scenarios.length} flagged` : 'Flagged' };
@@ -279,17 +280,18 @@ function camStatus(cam) {
 }
 function renderSidebar() {
   const list = $('#cameras'), cur = currentCam(), rest = state.cameras.length - DEMO_CAMERAS;
+  if (state.config.demo) $('.sidebar-head p').textContent = `${state.cameras.length} ${state.cameras.length === 1 ? 'shelf' : 'shelves'} · drag to reorder`;
   // the open camera always stays visible, even when it sits in the hidden part
   const open = !!state.prefs.cameras_open;
   const items = state.cameras.map((cam, i) => {
     const { st, text } = camStatus(cam);
     const hidden = i >= DEMO_CAMERAS && !open && cam !== cur;
     const li = el('li', { class: 'cam' + (cam === cur ? ' cur' : ''), hidden, draggable: true, tabindex: 0, 'data-id': cam.id,
-      'aria-current': cam === cur ? 'true' : null,
-      onclick: () => selectCamera(cam.id), onkeydown: e => { if (e.key === 'Enter') selectCamera(cam.id); } },
-      el('img', { src: cam.thumbnail || cam.baseline.url, alt: '', loading: 'lazy' }),
+      'aria-current': cam === cur ? 'true' : null, title: 'Drag to reorder, or use Alt and an arrow key',
+      onclick: () => selectCamera(cam.id), onkeydown: e => cameraKeys(e, cam, i) },
+      el('img', { src: cam.thumbnail || cam.baseline.url, alt: '', loading: 'lazy', draggable: false }),
       el('div', { class: 'cam-text' }, el('span', { class: 'cam-name' }, cam.name), el('span', { class: 'cam-meta' }, glyph(st, text), text)));
-    dragList(li, list, '.cam', 'y', ids => { state.cameras = ids.map(camById); savePrefs({ camera_order: ids }); renderSidebar(); });
+    dragList(li, list, '.cam', 'y', orderCameras);
     return li;
   });
   if (rest > 0) {
@@ -298,6 +300,24 @@ function renderSidebar() {
         icon('chevron', 14), el('span', {}, open ? 'Fewer cameras' : 'More cameras'), el('span', { class: 'count mono' }, String(rest)))));
   }
   list.replaceChildren(...items);
+}
+
+function orderCameras(ids) {
+  state.cameras = ids.map(camById);
+  savePrefs({ camera_order: ids });
+  renderSidebar();
+}
+
+function cameraKeys(e, cam, index) {
+  if (e.key === 'Enter') return selectCamera(cam.id);
+  if (!e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const next = index + (e.key === 'ArrowUp' ? -1 : 1);
+  if (next < 0 || next >= state.cameras.length) return;
+  const ids = state.cameras.map(c => c.id);
+  [ids[index], ids[next]] = [ids[next], ids[index]];
+  orderCameras(ids);
+  document.querySelector(`.cam[data-id="${cam.id}"]:not([hidden])`)?.focus();
 }
 
 // drag to reorder within a container (items carry data-id)
@@ -315,8 +335,8 @@ function dragList(item, container, selector, axis, onDone) {
     item.dataset.after = after ? '1' : '';
   });
   item.addEventListener('drop', e => {
+    if (!dragged || dragged === item || dragged.parentElement !== container) return;
     e.preventDefault();
-    if (!dragged || dragged === item) return;
     const ids = [...container.querySelectorAll(selector)].map(x => x.dataset.id).filter(id => id !== dragged.dataset.id);
     ids.splice(ids.indexOf(item.dataset.id) + (item.dataset.after ? 1 : 0), 0, dragged.dataset.id);
     onDone(ids);
@@ -324,15 +344,17 @@ function dragList(item, container, selector, axis, onDone) {
 }
 
 function selectCamera(id) {
-  savePrefs({ camera: id });
+  const saved = savePrefs({ camera: id });
   state.focus = state.pinned = null;
   renderSidebar(); renderMain();
   $('#main').scrollTop = 0;
+  return saved;
 }
 function selectScenario(cam, id) {
-  savePrefs({ view: { ...(state.prefs.view || {}), [cam.id]: id } });
+  const saved = savePrefs({ view: { ...(state.prefs.view || {}), [cam.id]: id } });
   state.focus = state.pinned = null;
   renderMain();
+  return saved;
 }
 
 // ---------------------------------------------------------------- image + overlay
@@ -372,24 +394,25 @@ function overlayOptions(run) {
     boxes: m?.status === 'done' ? m.zones.filter(z => z.foreign_item && z.box).map(z => z.box) : [] };
 }
 function displayedZones(cam, s, run) {
-  return run ? run.zones || cam.zones : scenarioZones(cam, s);
+  return run ? run.zones || cam.original_zones || cam.zones : scenarioZones(cam, s);
 }
 function overlays(cam, s, run) {
   const zones = displayedZones(cam, s, run), opts = overlayOptions(run);
-  return { baseline: overlay(cam.baseline, zones, { focus: opts.focus }), scenario: overlay(s, zones, opts) };
+  return { baseline: overlay(cam.baseline, zones, { focus: opts.focus }), scenario: s ? overlay(s, zones, opts) : null };
 }
 
 // ---------------------------------------------------------------- main
 function renderMain() {
   const main = $('#main'), cam = currentCam();
-  if (!cam) { main.replaceChildren(el('p', { class: 'empty' }, 'No cameras found in the data folder')); return; }
+  if (!cam) { main.replaceChildren(el('p', { class: 'empty' }, 'Add a shelf to get started')); return; }
   const s = currentScenario(cam);
   const flagged = cam.scenarios.filter(x => flagCount(selectedRun(keyOf(cam.id, x.id)))).length;
   const head = el('header', { class: 'cam-head' },
     el('h1', {}, cam.name),
-    el('span', { class: 'meta mono' }, [plural(cam.zones.length, 'zone'), plural(cam.scenarios.length, 'scenario'),
-      flagged ? `${flagged} flagged` : null].filter(Boolean).join(' · ')));
-  main.replaceChildren(head, filmstrip(cam, s), s ? scenarioView(cam, s) : el('p', { class: 'empty' }, 'This camera has no later frames yet'));
+    el('span', { class: 'meta mono' }, [plural(scenarioZones(cam, s).length, 'zone'), plural(cam.scenarios.length, 'scenario'),
+      flagged ? `${flagged} flagged` : null].filter(Boolean).join(' · ')),
+    el('button', { class: 'btn btn-ghost btn-sm add-scenario', onclick: () => openShelfForm(cam) }, icon('plus'), 'Add scenario'));
+  main.replaceChildren(...[head, s ? filmstrip(cam, s) : null, scenarioView(cam, s)].filter(Boolean));
   const strip = main.querySelector('.strip-scen'), sel = strip?.querySelector('.thumb.sel');   // keep the selection in view, strip only
   if (sel && (sel.offsetLeft + sel.offsetWidth > strip.scrollLeft + strip.clientWidth || sel.offsetLeft < strip.scrollLeft)) {
     strip.scrollLeft = sel.offsetLeft - 8;
@@ -407,7 +430,7 @@ function filmstrip(cam, cur) {
     const t = el('button', { class: `thumb scen${s === cur ? ' sel' : ''}`, role: 'tab', 'aria-selected': s === cur, 'data-id': s.id,
       tabindex: s === cur ? 0 : -1, draggable: true, title: 'Drag to reorder (Alt + arrow keys)',
       onclick: () => selectScenario(cam, s.id), onkeydown: e => stripKeys(e, cam, s.id) },
-      el('span', { class: 'thumb-img' }, el('img', { src: s.url, alt: '', loading: 'lazy' }), el('span', { class: 'grip', 'aria-hidden': 'true' })),
+      el('span', { class: 'thumb-img' }, el('img', { src: s.url, alt: '', loading: 'lazy', draggable: false }), el('span', { class: 'grip', 'aria-hidden': 'true' })),
       el('span', { class: 'thumb-text' }, el('span', { class: 'thumb-label' }, `Scenario ${i + 1}`), el('span', { class: 'thumb-sub' }, glyph(st, long || text), text)));
     dragList(t, scen, '.thumb.scen', 'x', ids => {
       cam.scenarios = ids.map(id => cam.scenarios.find(x => x.id === id));
@@ -442,31 +465,34 @@ function zonesSwitch() {
 
 // Baseline and the picked scenario, side by side
 function scenarioView(cam, s) {
-  const index = cam.scenarios.indexOf(s), key = keyOf(cam.id, s.id), name = `Scenario ${index + 1}`;
-  const run = selectedRun(key), ov = overlays(cam, s, run);
+  const key = s ? keyOf(cam.id, s.id) : null;
+  const name = s ? `Scenario ${cam.scenarios.indexOf(s) + 1}` : 'Baseline';
+  const run = key ? selectedRun(key) : null, ov = overlays(cam, s, run);
   const fig = (img, svg, label, sub, baseline) => {
     const alt = `${cam.name} ${label}`;
     const open = () => openImageViewer(cam, s, name, run, baseline);
     const expand = el('button', { class: 'icon-btn frame-expand', title: `Enlarge ${label} (or double-click the image)`,
       'aria-label': `Enlarge ${label}`, onclick: open }, icon('expand'));
-    const edit = !baseline && live() ? el('button', { class: 'link edit-zones', onclick: () => openImageViewer(cam, s, name, run, false, true) }, 'Edit zones') : null;
+    const toolbar = !baseline || !s;
+    const edit = toolbar ? el('button', { class: 'link edit-zones', onclick: () => openImageViewer(cam, s, name, run, baseline, true) }, 'Edit zones') : null;
     return el('figure', { class: 'pane' },
       el('figcaption', {}, el('b', {}, label), el('span', { class: 'frame-time muted mono' }, sub),
-        el('span', { class: 'grow' }), !baseline ? zonesSwitch() : null, edit, expand),
+        el('span', { class: 'grow' }), toolbar ? zonesSwitch() : null, edit, expand),
       el('div', { class: 'figure frame-preview' },
         el('img', { src: img.url, alt, width: img.w, height: img.h, draggable: false, ondblclick: open }), svg));
   };
-  const pair = el('section', { class: 'pair', 'aria-label': 'Baseline and scenario side by side' },
+  const pair = el('section', { class: 'pair', 'aria-label': s ? 'Baseline and scenario side by side' : 'Baseline photo' },
     fig(cam.baseline, ov.baseline, 'Baseline', 'Setup', true),
-    fig(s, ov.scenario, name, 'Later', false));
-  return el('div', { class: 'view' }, pair, resultsBar(cam, s, name, key, run));
+    s ? fig(s, ov.scenario, name, 'Later', false) : el('p', { class: 'no-later-frame muted' }, 'Add a later photo to compare with this baseline'));
+  return el('div', { class: 'view' }, pair, s ? resultsBar(cam, s, name, key, run) : null);
 }
 function refreshOverlays() {
   const cam = currentCam(), s = cam && currentScenario(cam);
-  if (!s) return;
-  const ov = overlays(cam, s, selectedRun(keyOf(cam.id, s.id)));
+  if (!cam) return;
+  const ov = overlays(cam, s, s ? selectedRun(keyOf(cam.id, s.id)) : null);
   const svgs = document.querySelectorAll('.pair .figure svg');
-  if (svgs.length === 2) { svgs[0].replaceWith(ov.baseline); svgs[1].replaceWith(ov.scenario); }
+  svgs[0]?.replaceWith(ov.baseline);
+  if (ov.scenario) svgs[1]?.replaceWith(ov.scenario);
 }
 function setFocus(zoneId) {
   if (state.focus === zoneId) return;
@@ -481,14 +507,15 @@ function resultsBar(cam, s, name, key, run) {
   const mk = selModel(), m = run?.models.find(x => x.key === mk);
 
   let history;
-  if (state.config.demo) {
+  if (state.config.demo && runs.length && !s.zones && run) {
     history = el('span', { class: 'sub' }, 'Example results');
   } else if (runs.length > 1 || (runs.length && (s.zones || !run))) {
     history = el('select', { class: 'runs', 'aria-label': 'Run history',
       onchange: e => { savePrefs({ runs: { ...(state.prefs.runs || {}), [key]: e.target.value } }); state.focus = state.pinned = null; renderMain(); renderSidebar(); } },
       el('option', { value: '', selected: !run }, 'Current zones'),
       runs.map((a, i) => el('option', { value: a.id, selected: run && a.id === run.id },
-        `Run ${runs.length - i} · ${when(a.created)}${a.zone_id ? ` · ${a.zone_id} only` : ''}${a.image_changed ? ' · older image' : ''}`)));
+        state.config.demo ? 'Example results' :
+          `Run ${runs.length - i} · ${when(a.created)}${a.zone_id ? ` · ${a.zone_id} only` : ''}${a.image_changed ? ' · older image' : ''}`)));
   } else {
     history = el('span', { class: 'sub mono' }, run ? when(run.created) : 'Not analysed yet');
   }
@@ -504,6 +531,7 @@ function resultsBar(cam, s, name, key, run) {
   const bar = el('section', { class: 'results', 'aria-label': 'Results' }, top);
   if (!run) {
     if (live()) bar.append(el('p', { class: 'rb-empty muted' }, `Ready to check with ${listText(shownModels().map(x => x.label))}`));
+    else if (state.config.demo) bar.append(el('p', { class: 'rb-empty muted' }, 'Compare the photos and review the saved zones'));
     return bar;
   }
   const missing = shownKeys().filter(k => !run.models.some(x => x.key === k));
@@ -722,6 +750,10 @@ function poll(cam, s, id) {
 // ---------------------------------------------------------------- pages
 function goto(page) {
   savePrefs({ page });
+  if (page === 'original-results') {
+    history.replaceState(null, '', '#original-results');
+    renderOriginalResults();
+  } else if (location.hash === '#original-results') history.replaceState(null, '', location.pathname + location.search);
   document.getElementById(page).scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (page === 'console') setTimeout(() => $('#main').focus({ preventScroll: true }), 500);
 }
@@ -759,8 +791,10 @@ async function demoData() {
       return { id: scenarioId, ...frame(image) };
     });
     return { id, name, zones, baseline: frame(baseline), thumbnail: demoImage(thumbnail),
-      scenarios: ordered(items, prefs.scenario_order?.[id]) };
+      scenarios: items };
   });
+  await loadDemoLibrary(cameras);
+  for (const cam of cameras) ordered(cam.scenarios, prefs.scenario_order?.[cam.id]);
   return [{ models, demo: true }, ordered(cameras, prefs.camera_order), prefs, history];
 }
 
@@ -776,18 +810,27 @@ async function start() {
 
   renderOverview();
   $('#live-status').hidden = !live();
-  if (config.demo) $('.sidebar-head p').textContent = `${plural(cameras.length, 'demo camera')} · drag to reorder`;
   renderSidebar(); renderMain();
   addEventListener('resize', () => { clearTimeout(start.rz); start.rz = setTimeout(refreshOverlays, 150); });
 
   $('#to-console').addEventListener('click', () => goto('console'));
+  $('#add-shelf').addEventListener('click', () => openShelfForm());
   $('#to-overview').addEventListener('click', () => goto('overview'));
-  if (prefs.page === 'console') $('#console').scrollIntoView({ behavior: 'instant', block: 'start' });
+  $('#report-to-console').addEventListener('click', () => goto('console'));
+  document.querySelectorAll('.open-report').forEach(button => button.addEventListener('click', () => goto('original-results')));
+  const initialPage = location.hash === '#original-results' ? 'original-results' : prefs.page;
+  if (initialPage === 'original-results') renderOriginalResults();
+  if (['console', 'original-results'].includes(initialPage)) {
+    document.getElementById(initialPage).scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
   // remember which page is in view when scrolling by hand
   const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting && state.prefs.page !== e.target.id) savePrefs({ page: e.target.id });
+    if (e.isIntersecting && state.prefs.page !== e.target.id) {
+      savePrefs({ page: e.target.id });
+      if (e.target.id === 'original-results') renderOriginalResults();
+    }
   }), { threshold: 0.6 });
-  io.observe($('#console')); io.observe($('#overview'));
+  io.observe($('#console')); io.observe($('#overview')); io.observe($('#original-results'));
 
   // resume watching analyses that are still running (e.g. after a refresh)
   for (const cam of cameras) for (const s of cam.scenarios) {

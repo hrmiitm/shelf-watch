@@ -7,26 +7,28 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
   const figure = el('div', { class: 'figure viewer-figure' }, img);
   const stage = el('div', { class: 'viewer-stage', tabindex: 0, 'aria-label': 'Image viewport' },
     el('div', { class: 'viewer-canvas' }, figure));
-  const editable = live();
+  const canAnalyze = live() && Boolean(scenario);
   const zonePicker = el('select', { 'aria-label': 'Zone to edit' });
-  let draft;
+  let draft, originalZones;
   const notice = el('p', { class: 'viewer-notice', role: 'alert' });
   const zoomLevels = [1, 1.5, 2, 3, 4];
   let busy = false, zoomIndex = 0, pan = null;
 
   const frameButton = (text, isBaseline) => el('button', { class: 'seg-btn', onclick: () => showFrame(isBaseline) }, text);
-  const baselineButton = frameButton('Baseline', true), scenarioButton = frameButton(name, false);
+  const baselineButton = frameButton('Baseline', true), scenarioButton = scenario ? frameButton(name, false) : null;
   const close = el('button', { class: 'icon-btn', 'aria-label': 'Close image viewer', onclick: () => dialog.close() }, icon('close'));
   const reset = el('button', { class: 'link', onclick: resetZone }, 'Reset zone');
-  const tools = el('div', { class: 'viewer-tools' }, el('label', {}, 'Zone', zonePicker), reset,
-    el('p', { class: 'muted' }, 'Drag the points or move a focused point with the arrow keys. The same outline applies to both frames.'));
+  const add = el('button', { class: 'link', onclick: addZone }, icon('plus', 14), 'Add zone');
+  const remove = el('button', { class: 'link', onclick: removeZone }, 'Remove zone');
+  const tools = el('div', { class: 'viewer-tools' }, el('label', {}, 'Zone', zonePicker), add, remove, reset,
+    el('p', { class: 'muted' }, 'Drag the outline or its corners to adjust the zone.'));
   const save = el('button', { class: 'btn btn-ghost btn-sm', onclick: () => commit(false) }, 'Save zones');
   const check = el('button', { class: 'btn btn-sm', onclick: () => commit(true) }, 'Analyze selected zone');
   const original = el('a', { class: 'link', target: '_blank', rel: 'noopener' }, 'Open original');
-  const edit = editable ? el('button', { class: 'btn btn-ghost btn-sm', onclick: () => {
+  const edit = el('button', { class: 'btn btn-ghost btn-sm', onclick: () => {
     enableEditing();
     zonePicker.focus({ preventScroll: true });
-  } }, 'Edit zones') : null;
+  } }, 'Edit zones');
   const zoomButton = (label, step, symbol) => el('button', { class: 'icon-btn', 'aria-label': label,
     onclick: () => setZoom(zoomIndex + step) }, icon(symbol));
   const zoomOut = zoomButton('Zoom out', -1, 'minus'), zoomIn = zoomButton('Zoom in', 1, 'plus');
@@ -49,7 +51,7 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
   });
   dialog.addEventListener('close', () => { resize.disconnect(); dialog.remove(); }, { once: true });
   document.body.append(dialog);
-  if (editing && editable) enableEditing();
+  if (editing) enableEditing();
   else { editing = false; updateMode(); }
   showFrame(baseline);
   dialog.showModal();
@@ -59,7 +61,7 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
 
   stage.addEventListener('pointerdown', e => {
     if (!zoomIndex || e.pointerType !== 'mouse' || e.button !== 0 || !figure.contains(e.target)
-        || e.target.closest('.zone-point')) return;
+        || e.target.closest('.zone-point, .editor-overlay .zone.focus')) return;
     pan = { id: e.pointerId, x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
     stage.setPointerCapture(e.pointerId);
     stage.classList.add('panning');
@@ -71,9 +73,9 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
 
   function enableEditing() {
     draft = structuredClone(scenarioZones(cam, scenario));
-    zonePicker.replaceChildren(...draft.map(z => el('option', { value: z.zone_id }, z.zone_id)));
+    originalZones = new Map(draft.map(z => [z.zone_id, structuredClone(z.polygon)]));
     const focused = state.pinned || state.focus;
-    if (draft.some(z => z.zone_id === focused)) zonePicker.value = focused;
+    updatePicker(focused);
     editing = true;
     updateMode();
     draw();
@@ -81,9 +83,16 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
 
   function updateMode() {
     title.textContent = editing ? `Edit zones · ${name}` : `${cam.name} · ${baseline ? 'Baseline' : name}`;
-    tools.hidden = save.hidden = check.hidden = !editing;
-    original.hidden = editing;
-    if (edit) edit.hidden = editing;
+    tools.hidden = save.hidden = !editing;
+    check.hidden = !editing || !canAnalyze;
+    original.hidden = edit.hidden = editing;
+  }
+
+  function updatePicker(selected) {
+    zonePicker.replaceChildren(...draft.map(z => el('option', { value: z.zone_id }, z.zone_id)));
+    if (draft.some(zone => zone.zone_id === selected)) zonePicker.value = selected;
+    remove.disabled = draft.length <= 1;
+    add.disabled = draft.length >= 64;
   }
 
   function sizeFrame() {
@@ -124,6 +133,7 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
     img.src = frame.url;
     original.href = frame.url;
     for (const [button, selected] of [[baselineButton, baseline], [scenarioButton, !baseline]]) {
+      if (!button) continue;
       button.classList.toggle('sel', selected);
       button.setAttribute('aria-pressed', String(selected));
     }
@@ -150,11 +160,11 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
     }
     const outline = sv('polygon', { class: 'zone focus', points: points(active), 'vector-effect': 'non-scaling-stroke' });
     svg.append(outline);
-    active.polygon.forEach(([x, y], i) => {
+    const clamp = n => Math.max(0, Math.min(1, n));
+    const handles = active.polygon.map(([x, y], i) => {
       const point = sv('circle', { class: 'zone-point', cx: x * w, cy: y * h, r: 7 / scale, tabindex: 0,
         'aria-label': `${active.zone_id} point ${i + 1}`, 'vector-effect': 'non-scaling-stroke' });
       const update = (nx, ny) => {
-        const clamp = n => Math.max(0, Math.min(1, n));
         active.polygon[i] = [clamp(nx), clamp(ny)];
         point.setAttribute('cx', active.polygon[i][0] * w);
         point.setAttribute('cy', active.polygon[i][1] * h);
@@ -175,40 +185,101 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
         update(ox + dir[0] * step, oy + dir[1] * step);
       });
       svg.append(point);
+      return point;
+    });
+    let drag;
+    outline.addEventListener('pointerdown', e => {
+      if (busy || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, start: structuredClone(active.polygon) };
+      outline.setPointerCapture(e.pointerId);
+    });
+    outline.addEventListener('pointermove', e => {
+      if (busy || !outline.hasPointerCapture(e.pointerId)) return;
+      const rect = svg.getBoundingClientRect();
+      const [dx, dy] = [(e.clientX - drag.x) / rect.width, (e.clientY - drag.y) / rect.height];
+      const xs = drag.start.map(p => p[0]), ys = drag.start.map(p => p[1]);
+      const boundedX = Math.max(-Math.min(...xs), Math.min(1 - Math.max(...xs), dx));
+      const boundedY = Math.max(-Math.min(...ys), Math.min(1 - Math.max(...ys), dy));
+      active.polygon = drag.start.map(([x, y]) => [x + boundedX, y + boundedY]);
+      outline.setAttribute('points', points(active));
+      handles.forEach((point, i) => {
+        point.setAttribute('cx', active.polygon[i][0] * w);
+        point.setAttribute('cy', active.polygon[i][1] * h);
+      });
     });
     return svg;
   }
 
+  function addZone() {
+    const used = new Set([...originalZones.keys(), ...draft.map(z => z.zone_id)]);
+    let index = 1;
+    while (used.has(zid(index - 1))) index++;
+    const id = zid(index - 1);
+    const view = stage.getBoundingClientRect(), image = img.getBoundingClientRect();
+    const center = (edge, length, start, size) => size ? Math.min(.88, Math.max(.12, (edge + length / 2 - start) / size)) : .5;
+    const x = center(view.left, view.width, image.left, image.width), y = center(view.top, view.height, image.top, image.height);
+    const polygon = [[x - .1, y - .1], [x + .1, y - .1], [x + .1, y + .1], [x - .1, y + .1]];
+    draft.push({ zone_id: id, polygon });
+    originalZones.set(id, structuredClone(polygon));
+    updatePicker(id);
+    draw();
+  }
+
+  function removeZone() {
+    const selected = draft.findIndex(z => z.zone_id === zonePicker.value);
+    draft.splice(selected, 1);
+    updatePicker(draft[Math.min(selected, draft.length - 1)].zone_id);
+    draw();
+  }
+
   function resetZone() {
     const zone = draft.find(z => z.zone_id === zonePicker.value);
-    zone.polygon = structuredClone(cam.zones.find(z => z.zone_id === zone.zone_id).polygon);
+    const baselineZones = scenario ? cam.zones : cam.original_zones || cam.zones;
+    zone.polygon = structuredClone(baselineZones.find(z => z.zone_id === zone.zone_id)?.polygon || originalZones.get(zone.zone_id));
     draw();
   }
 
   async function commit(analyzeZone) {
     const zoneId = zonePicker.value;
-    const key = keyOf(cam.id, scenario.id);
+    const controls = [zonePicker, reset, save, check, close, add, remove];
     busy = true;
-    for (const control of [zonePicker, reset, save, check, close]) control.disabled = true;
+    for (const control of controls) control.disabled = true;
     notice.textContent = '';
     try {
       if (JSON.stringify(draft) !== JSON.stringify(scenarioZones(cam, scenario))) {
-        const result = await api('/api/zones', { camera: cam.id, scenario: scenario.id, zones: draft });
-        scenario.zones = result.zones;
+        for (const { zone_id, polygon } of draft) {
+          const area = polygon.reduce((sum, [x, y], i) => {
+            const [nx, ny] = polygon[(i + 1) % polygon.length];
+            return sum + x * ny - nx * y;
+          }, 0);
+          if (Math.abs(area) < .000002 || new Set(polygon.map(p => p.join(','))).size !== polygon.length) {
+            throw new Error(`${zone_id} must outline an area without overlapping points`);
+          }
+        }
+        const { zones } = await storeZoneGeometry(cam, scenario, draft);
+        if (scenario) {
+          scenario.zones = zones;
+          const key = keyOf(cam.id, scenario.id);
+          await savePrefs({ runs: { ...(state.prefs.runs || {}), [key]: '' },
+            view: { ...(state.prefs.view || {}), [cam.id]: scenario.id } });
+        } else {
+          cam.original_zones ??= cam.zones;
+          cam.zones = zones;
+        }
         state.focus = state.pinned = null;
-        savePrefs({ runs: { ...(state.prefs.runs || {}), [key]: '' },
-          view: { ...(state.prefs.view || {}), [cam.id]: scenario.id } });
         refresh(cam);
       }
       if (analyzeZone) await analyze(cam, scenario, zoneId);
       dialog.close();
       $('.edit-zones')?.focus();
-      if (!analyzeZone) toast('Zones saved for this scenario');
+      if (!analyzeZone) toast(scenario ? 'Zones saved for this scenario' : 'Baseline zones saved');
     } catch (error) {
       notice.textContent = error.message;
     } finally {
       busy = false;
-      for (const control of [zonePicker, reset, save, check, close]) control.disabled = false;
+      for (const control of controls) control.disabled = false;
+      remove.disabled = draft.length <= 1;
+      add.disabled = draft.length >= 64;
     }
   }
 }
