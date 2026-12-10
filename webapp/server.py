@@ -146,6 +146,10 @@ class Handler(BaseHTTPRequestHandler):
                 f = STATIC / m[1]
                 if f.is_file():
                     return self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "text/plain")
+            if m := re.fullmatch(r"/static/tour/((?:audio/)?[a-z0-9_-]+\.(?:json|mp3))", path):  # the guided tour
+                f = STATIC / "tour" / m[1]
+                if f.is_file():
+                    return self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/json")
             if m := re.fullmatch(r"/img/((?:pair|shelf)-\d{2,})/(baseline|current(?:_\d+)?)", path):
                 f = store.camera_dir(m[1]) / "baseline.png" if m[2] == "baseline" else store.scenario_path(m[1], m[2])
                 return self._send(200, f.read_bytes(), "image/png", cache="v" in q)

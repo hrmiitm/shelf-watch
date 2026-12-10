@@ -259,6 +259,12 @@ section 5.
   It never calls a model and never shows the labelled benchmark. The console compares each selected scenario with its
   baseline side by side, with zones. Original results plots frames right against cost per frame for each model
   (cost relative to the cheapest model, log axis by default, linear on request) above the model table.
+- **Guided tour** (top right, next to Present) is a narrated walk through the whole page, about 3.5 minutes: the
+  voice-over plays cue by cue while the page scrolls, a pointer clicks and a glass spotlight, callouts and text marks
+  show what is said. It replays saved results only and puts the visitor's choices back afterwards. Words live in
+  `webapp/static/tour/narration.json`; `uv run python -m webapp.tour_audio` renders changed cues with the local Maya
+  TTS service (`~/services/maya-tts/start.sh`, voice Ahana, English) into `webapp/static/tour/audio/`. Actions per
+  cue are in `webapp/static/tour.js`.
 - The first four cameras in the saved order (Camera 02, 06, 04, 01) are visible by default. **More cameras** opens
   the rest and starts collapsed. Camera and scenario order, theme, model choices and selected runs persist. The
   static site resets a visitor's saved choices when the published defaults change.

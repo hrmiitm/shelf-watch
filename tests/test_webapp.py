@@ -268,6 +268,8 @@ def test_http_routes(server):
     status, ctype, body = get(server + "/")
     assert status == 200 and b"Shelf Watch" in body and ctype.startswith("text/html")
     assert get(server + "/static/app.js")[1].startswith(("text/javascript", "application/javascript"))
+    narration = json.loads(get(server + "/static/tour/narration.json")[2])  # the guided tour and its voice-over
+    assert get(server + f"/static/tour/audio/{narration['cues'][0]['id']}.mp3")[1] == "audio/mpeg"
     cfg = json.loads(get(server + "/api/config")[2])
     assert [m["label"] for m in cfg["models"]] == ["Jev", "Qwen", "Gemini"]
     assert "relative_cost" in cfg  # null until the cost study has run
@@ -350,7 +352,14 @@ def test_bad_import_does_not_create_a_shelf(server, store):
 
 @pytest.mark.parametrize(
     "path",
-    ["/img/pair-01/../../etc/passwd", "/img/pair-01/zones", "/static/../server.py", "/api/analysis/../../x", "/nope"],
+    [
+        "/img/pair-01/../../etc/passwd",
+        "/img/pair-01/zones",
+        "/static/../server.py",
+        "/static/tour/../../server.py",
+        "/api/analysis/../../x",
+        "/nope",
+    ],
 )
 def test_http_refuses_unknown_paths(server, path):
     with pytest.raises(urllib.error.HTTPError) as e:
@@ -388,6 +397,9 @@ def test_static_site_is_a_copy_of_the_live_data(cfg, secrets, store, data, tmp_p
     assert read("report")["accuracy"] is None  # no labels in this data folder
     assert read("config")["static"] and [m["key"] for m in read("config")["models"]] == ["jev", "qwen", "gemini"]
     assert 'data-app-mode="static"' in (out / "index.html").read_text()
+    tour = json.loads((out / "static" / "tour" / "clips.json").read_text())  # the tour plays from the copy
+    assert tour and all((out / "static" / "tour" / "audio" / f"{cue}.mp3").is_file() for cue in tour)
+    assert 'src="static/tour.js?v=' in (out / "index.html").read_text()
     assert not list(out.rglob("*.png")) and not (out / "snapshot" / "runs").exists()  # display copies only, no raw runs
 
     files = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}

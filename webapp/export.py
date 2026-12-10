@@ -33,7 +33,8 @@ from webapp.runner import model_list
 from webapp.store import Store
 
 STATIC = Path(__file__).resolve().parent / "static"
-ASSETS = ("app.css", "app.js", "image-viewer.js", "shelf-library.js", "run-report.js", "favicon.svg")
+ASSETS = ("app.css", "app.js", "tour.js", "image-viewer.js", "shelf-library.js", "run-report.js", "favicon.svg")
+TOUR = ("narration.json", "clips.json", "audio/*.mp3")  # the guided tour's voice-over (python -m webapp.tour_audio)
 OWNED = ("index.html", ".nojekyll", "static", "snapshot")  # the only paths the export replaces in --out
 PREFS = (
     "camera_order",
@@ -90,6 +91,10 @@ def export(store: Store, out: Path, cfg: Any, settings: Any, secrets: Any = None
     (out / "static").mkdir()
     for name in ASSETS:
         shutil.copyfile(STATIC / name, out / "static" / name)
+    for pattern in TOUR:
+        for f in (STATIC / "tour").glob(pattern):
+            (out / "static" / "tour" / f.relative_to(STATIC / "tour")).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, out / "static" / "tour" / f.relative_to(STATIC / "tour"))
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     html = html.replace('<html lang="en">', '<html lang="en" data-app-mode="static">', 1)
     for name in ASSETS:  # cache-busting: a changed file gets a new URL
