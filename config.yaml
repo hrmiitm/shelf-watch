@@ -1,0 +1,66 @@
+# Non-secret configuration. Secrets live in .env: LLMFOUNDRY_BASE_URL, LLMFOUNDRY_TOKEN, LLMFOUNDRY_PROJECT.
+# See AGENTS.md for what each part does and how to add a model or gateway.
+
+dataset_dir: ../shelf-misplacement/retail_shelf_purchase_30_triplets  # relative to this folder; or SHELF_DATA / --data
+results_dir: results
+
+# Where every request goes. Request bodies never depend on the gateway; only URL and headers do.
+# {NAME} placeholders are read from .env. Currently: LLM Foundry proxy -> OpenRouter.
+gateway:
+  provider: llmfoundry                    # labels recorded in every result
+  route: openrouter
+  base_url: "{LLMFOUNDRY_BASE_URL}/openrouter"
+  headers:
+    Authorization: "Bearer {LLMFOUNDRY_TOKEN}:{LLMFOUNDRY_PROJECT}"  # ":<project>" = LLM Foundry project
+    Cache-Control: no-cache   # LLM Foundry replays identical requests by default; every call is a new one
+  chat_path: /v1/chat/completions         # vlm engine (OpenAI-compatible chat)
+  decisions_path: /alpha/decisions        # decision engine (OpenRouter Decisions API)
+
+# Model used when --model is not given.
+defaults:
+  decision: cloudflare/clef
+  vlm: qwen/qwen3-vl-235b-a22b-instruct
+
+# The four models in use. Prices are USD per 1M tokens, measured from OpenRouter's reported cost (2026-12-10).
+# Real runs record the cost OpenRouter reports; these prices are only used for --dry-run estimates.
+# Cost per case = measured on the 30-case benchmark (whole / pairs mode).
+models:
+  cloudflare/clef:                        # Cloudflare decision model: P(yes) per zone, no boxes
+    engine: decision
+    price: {input: 0.21, output: 0}       # $0.0005 / $0.0006 per case
+  typesafe/jev-1.14:                      # TypeSafe decision model: P(yes) per zone, no boxes
+    engine: decision
+    price: {input: 0.042, output: 0}      # $0.0002 / $0.0003 per case
+    # Jev rejects images below 280 px per side or wider than ~4.4:1 ("Invalid image dimensions").
+    # Smaller/thinner images are padded with grey at the right/bottom to meet these limits.
+    image_limits: {min_side: 280, min_pixels: 78400, max_aspect: 4.0}
+  qwen/qwen3-vl-235b-a22b-instruct:       # vision LLM: JSON answer + box per zone
+    engine: vlm
+    box_format: xyxy_1000                 # Qwen3-VL: [xmin, ymin, xmax, ymax] on a 0-1000 grid
+    price: {input: 0.20, output: 0.88}    # $0.0006 / $0.0007 per case
+    image_tokens: {patch_px: 32, cap: 16384}   # dry-run estimate only
+  google/gemini-3.8-flash:                # vision LLM: JSON answer + box per zone (thinking model)
+    engine: vlm
+    box_format: yxyx_1000                 # Gemini: [ymin, xmin, ymax, xmax] on a 0-1000 grid
+    price: {input: 0.75, output: 3.75}    # $0.0054 / $0.0119 per case (hidden reasoning tokens)
+    image_tokens: {fixed: 1120}           # dry-run estimate only
+
+# Run settings. CLI flags override; every result records the values used.
+run:
+  mode: whole               # whole: one call, full images | pairs: one call per zone, cropped
+  threshold: 0.5            # decision engine: foreign_item = probability >= threshold (fixed; do not tune on test data)
+  margin: 0.12              # pairs: crop = zone bbox grown by 12% of its size per side
+  align: false              # align current photo to baseline (ORB + RANSAC homography)
+  zone_names: false         # keep off: models see zone IDs only
+  pairs_outline: true       # outline the zone on pairs crops
+  whole_long_edge: 1536     # downscale whole images to this long edge (px)
+  crop_long_edge: 1536      # crops stay native unless larger
+  image_format: jpeg        # jpeg | png
+  jpeg_quality: 90
+  concurrency: 4            # parallel calls in pairs mode
+  timeout_s: 120
+  max_retries: 3            # on 429 / 5xx / network errors, exponential backoff
+  vlm_temperature: 0
+  vlm_max_tokens: 8192      # includes hidden reasoning tokens of thinking models
+  vlm_reasoning_effort: null  # null = model default; low | medium | high
+  vlm_response_format: json_object   # json_object | none

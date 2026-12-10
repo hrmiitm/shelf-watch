@@ -813,7 +813,7 @@ async function start() {
   $('#live-status').hidden = !live();
   const saved = $('#saved-status');
   saved.hidden = !STATIC;
-  if (STATIC) saved.lastChild.textContent = `Saved results · ${new Date(config.exported).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  if (STATIC && config.exported) saved.lastChild.textContent = `Saved results · ${new Date(config.exported).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
   renderSidebar(); renderMain();
   addEventListener('resize', () => { clearTimeout(start.rz); start.rz = setTimeout(refreshOverlays, 150); });
 

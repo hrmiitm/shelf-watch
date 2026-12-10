@@ -1,0 +1,209 @@
+{
+  "id": "a-20261210-034226-93de",
+  "camera": "pair-02",
+  "scenario": "current_2",
+  "image_sha": "fc989a99794165b7",
+  "baseline_sha": "e32aa219f5138fe1",
+  "created": "2026-12-10T03:42:26+05:30",
+  "finished": "2026-12-10T03:42:47+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-02-current_2-clef-20261210-034226-b7e7",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.0748,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.4922,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.128,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.0005976,
+      "cost_estimated": false,
+      "latency_ms": 4529,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-02-current_2-jev-20261210-034226-37a2",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.84,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.0002386,
+      "cost_estimated": false,
+      "latency_ms": 6357,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-02-current_2-qwen-20261210-034226-8224",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            922,
+            396,
+            1011,
+            454
+          ],
+          "reason": "Brussels sprout in zucchini zone.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00057596,
+      "cost_estimated": false,
+      "latency_ms": 21064,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-02-current_2-gemini-20261210-034226-4e2a",
+      "alert": true,
+      "flagged": [
+        "Z02"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign items",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            975,
+            317,
+            1066,
+            390
+          ],
+          "reason": "brussels sprout resting on zucchinis",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign items",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00451425,
+      "cost_estimated": false,
+      "latency_ms": 17354,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

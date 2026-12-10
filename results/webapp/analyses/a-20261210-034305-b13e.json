@@ -1,0 +1,211 @@
+{
+  "id": "a-20261210-034305-b13e",
+  "camera": "pair-01",
+  "scenario": "current",
+  "image_sha": "37cd031ede870068",
+  "baseline_sha": "cf5f2205fa92c89d",
+  "created": "2026-12-10T03:43:05+05:30",
+  "finished": "2026-12-10T03:43:21+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-01-current-clef-20261210-034305-1dec",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.9767,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.1045,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.1176,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00029683,
+      "cost_estimated": false,
+      "latency_ms": 3567,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-01-current-jev-20261210-034305-9939",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.98,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00013167,
+      "cost_estimated": false,
+      "latency_ms": 3092,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-01-current-qwen-20261210-034305-b82b",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            402,
+            56,
+            508,
+            222
+          ],
+          "reason": "Tampico bottle in Z01, not its product.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same Tampico products, no foreign item.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same products, no foreign item present.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00033956,
+      "cost_estimated": false,
+      "latency_ms": 16053,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-01-current-gemini-20261210-034305-aac7",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            371,
+            53,
+            495,
+            234
+          ],
+          "reason": "Tampico citrus punch bottle placed among cranberry juice bottles.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Contains correct Tampico juice bottles as expected.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "No foreign items detected.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.003801,
+      "cost_estimated": false,
+      "latency_ms": 8103,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-app-mode="static">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf Watch</title>
+<link rel="icon" href="static/favicon.svg?v=d65c28bf1e10" type="image/svg+xml">
+<script>document.documentElement.dataset.theme = localStorage.getItem('shelfwatch-theme') || 'system';</script>
+<link rel="stylesheet" href="static/app.css?v=02c683666939">
+</head>
+<body>
+
+<!-- Page 1: how it works -->
+<section id="overview" class="page overview" aria-label="How it works">
+  <header class="ov-bar">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shelf Watch</span>
+    <span class="grow"></span>
+    <button class="icon-btn theme-btn" aria-label="Switch light or dark mode"></button>
+  </header>
+
+  <div class="hero">
+    <h1>See which shelf zone holds the wrong item</h1>
+    <p>Set up each camera once. Check the shelf whenever you need to.</p>
+  </div>
+
+  <section class="workflow" aria-labelledby="workflow-title">
+    <h2 id="workflow-title">AI workflow</h2>
+    <ol class="workflow-steps" id="workflow-steps" role="list"></ol>
+  </section>
+
+  <div class="story" id="story"></div>
+
+  <div class="overview-actions">
+    <button class="next" id="to-console">
+      <span class="next-circle"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+      <span>Open console</span>
+    </button>
+    <button class="link open-report">Original results</button>
+  </div>
+</section>
+
+<!-- Page 2: the console -->
+<section id="console" class="page console" aria-label="Console">
+  <header class="topbar">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shelf Watch</span>
+    <button class="link" id="to-overview">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+      How it works
+    </button>
+    <button class="link open-report">Original results</button>
+    <span class="grow"></span>
+    <span class="live-status" id="live-status" hidden><span aria-hidden="true"></span>Live</span>
+    <span class="saved-status" id="saved-status" hidden title="A read-only copy of the live app's saved results"><span aria-hidden="true"></span>Saved results</span>
+    <button class="icon-btn theme-btn" aria-label="Switch light or dark mode"></button>
+  </header>
+
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title"><h2>Cameras</h2><button class="btn btn-ghost btn-sm" id="add-shelf" type="button">Add shelf</button></div>
+      <p>Demo set first · drag to reorder</p>
+    </div>
+    <ul class="cameras" id="cameras"></ul>
+  </aside>
+
+  <main class="main" id="main" tabindex="-1"></main>
+</section>
+
+<section id="original-results" class="page report" aria-labelledby="report-heading">
+  <header class="ov-bar">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shelf Watch</span>
+    <span class="grow"></span>
+    <button class="link" id="report-to-console">Back to console</button>
+    <button class="icon-btn theme-btn" aria-label="Switch light or dark mode"></button>
+  </header>
+  <div class="report-intro">
+    <h1 id="report-heading">Original run results</h1>
+    <p>Saved model verdicts: the labelled benchmark and every analysed scenario in this console.</p>
+  </div>
+  <div id="report-content"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="static/shelf-library.js?v=488c05f0587b"></script>
+<script src="static/run-report.js?v=9c7c03429a4b"></script>
+<script src="static/image-viewer.js?v=3bbf97f802cc"></script>
+<script src="static/app.js?v=1ce5f8e08f79"></script>
+</body>
+</html>

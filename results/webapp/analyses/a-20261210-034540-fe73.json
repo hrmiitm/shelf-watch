@@ -1,0 +1,517 @@
+{
+  "id": "a-20261210-034540-fe73",
+  "camera": "pair-06",
+  "scenario": "current",
+  "image_sha": "841806629d0bc358",
+  "baseline_sha": "28b5120654f012db",
+  "created": "2026-12-10T03:45:40+05:30",
+  "finished": "2026-12-10T03:46:07+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-06-current-clef-20261210-034540-fb7c",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.151,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.1012,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.1172,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.1938,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.0888,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.1357,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.1656,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.1778,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.4168,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.3363,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": false,
+          "score": 0.2365,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.3486,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00086746,
+      "cost_estimated": false,
+      "latency_ms": 6512,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-06-current-jev-20261210-034540-7e80",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.07,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.06,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.07,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.12,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.08,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.14,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.1,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": false,
+          "score": 0.12,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.1,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00035591,
+      "cost_estimated": false,
+      "latency_ms": 6365,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-06-current-qwen-20261210-034540-4c88",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same product, no foreign items present.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00096116,
+      "cost_estimated": false,
+      "latency_ms": 27180,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-06-current-gemini-20261210-034540-0e6f",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "no foreign item detected",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00658425,
+      "cost_estimated": false,
+      "latency_ms": 15337,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

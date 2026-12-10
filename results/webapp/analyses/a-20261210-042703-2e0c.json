@@ -1,0 +1,175 @@
+{
+  "id": "a-20261210-042703-2e0c",
+  "camera": "pair-05",
+  "scenario": "current_2",
+  "image_sha": "e5f3c4b65636ec92",
+  "baseline_sha": "e1d083538837c0e4",
+  "created": "2026-12-10T04:27:03+05:30",
+  "finished": "2026-12-10T04:27:43+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-05-current_2-clef-20261210-042703-2f6e",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.8449,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.0873,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.0004825,
+      "cost_estimated": false,
+      "latency_ms": 4399,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-05-current_2-jev-20261210-042703-ed82",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.92,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.0003271,
+      "cost_estimated": false,
+      "latency_ms": 4563,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-05-current_2-qwen-20261210-042703-2d36",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            304,
+            541,
+            350,
+            582
+          ],
+          "reason": "Single yellow apple in red apple zone",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "All items match zone's product type",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.0006958,
+      "cost_estimated": false,
+      "latency_ms": 12153,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-05-current_2-gemini-20261210-042703-521a",
+      "alert": true,
+      "flagged": [
+        "Z01"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": true,
+          "score": 0.98,
+          "score_type": "self_reported",
+          "box": [
+            213,
+            455,
+            281,
+            511
+          ],
+          "reason": "Fuji apple placed among Red Delicious apples",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.02,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct Fuji apples stocked",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.0107085,
+      "cost_estimated": false,
+      "latency_ms": 39567,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

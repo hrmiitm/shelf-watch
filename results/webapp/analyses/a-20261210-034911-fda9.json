@@ -1,0 +1,607 @@
+{
+  "id": "a-20261210-034911-fda9",
+  "camera": "pair-11",
+  "scenario": "current",
+  "image_sha": "5d75d0f3d71dedb1",
+  "baseline_sha": "7de0b2c5463d7ee4",
+  "created": "2026-12-10T03:49:11+05:30",
+  "finished": "2026-12-10T03:49:42+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-11-current-clef-20261210-034911-ca53",
+      "alert": true,
+      "flagged": [
+        "Z11"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.0538,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.03,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.0873,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.1366,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.0698,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.1321,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.1907,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.3007,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.1461,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.0927,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": true,
+          "score": 0.9344,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.2736,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z13",
+          "foreign_item": false,
+          "score": 0.1813,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z14",
+          "foreign_item": false,
+          "score": 0.1251,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00064397,
+      "cost_estimated": false,
+      "latency_ms": 3228,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-11-current-jev-20261210-034911-f3d7",
+      "alert": true,
+      "flagged": [
+        "Z11"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.03,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.03,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": true,
+          "score": 0.98,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z13",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z14",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00015956,
+      "cost_estimated": false,
+      "latency_ms": 4128,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-11-current-qwen-20261210-034911-cfbc",
+      "alert": true,
+      "flagged": [
+        "Z11"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same leafy greens, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same red peppers, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same green peppers, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same lemons, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same herbs, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same soil or mulch, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same red peppers, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same green peppers, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same orange peppers, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same garlic, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            317,
+            302,
+            344,
+            321
+          ],
+          "reason": "Red pepper in cucumber zone.",
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same sliced squash, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z13",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same broccoli, no foreign items.",
+          "error": null
+        },
+        {
+          "zone_id": "Z14",
+          "foreign_item": false,
+          "score": 0.0,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same cauliflower, no foreign items.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00078588,
+      "cost_estimated": false,
+      "latency_ms": 31256,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-11-current-gemini-20261210-034911-4632",
+      "alert": true,
+      "flagged": [
+        "Z11"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct leafy greens stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct red peppers stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct round zucchini stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct yellow squash stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z05",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct green lettuce stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z06",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct red leaf produce stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z07",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct red peppers stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z08",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct chayote squash stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z09",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct bell peppers stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z10",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct packaged produce stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z11",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            337,
+            310,
+            367,
+            339
+          ],
+          "reason": "red pepper placed among cucumbers",
+          "error": null
+        },
+        {
+          "zone_id": "Z12",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct packaged squash stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z13",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct broccoli stocked",
+          "error": null
+        },
+        {
+          "zone_id": "Z14",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "correct cabbage heads stocked",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.006324,
+      "cost_estimated": false,
+      "latency_ms": 10616,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

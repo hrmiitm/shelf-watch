@@ -1,0 +1,207 @@
+{
+  "id": "a-20261210-034625-c931",
+  "camera": "pair-07",
+  "scenario": "current_2",
+  "image_sha": "b6f51a5e48a9a46b",
+  "baseline_sha": "21bde7ec552631f1",
+  "created": "2026-12-10T03:46:25+05:30",
+  "finished": "2026-12-10T03:47:18+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-07-current_2-clef-20261210-034625-8a58",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.0845,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.1801,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.3495,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00069336,
+      "cost_estimated": false,
+      "latency_ms": 5432,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-07-current_2-jev-20261210-034625-c546",
+      "alert": false,
+      "flagged": [],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.04,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.25,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00027728,
+      "cost_estimated": false,
+      "latency_ms": 4089,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-07-current_2-qwen-20261210-034625-38d9",
+      "alert": true,
+      "flagged": [
+        "Z03"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same products, no foreign items detected.",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Same products, no foreign items detected.",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            141,
+            733,
+            320,
+            861
+          ],
+          "reason": "Foreign bottle with different label in Z03.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00053156,
+      "cost_estimated": false,
+      "latency_ms": 14994,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-07-current_2-gemini-20261210-034625-2d50",
+      "alert": true,
+      "flagged": [
+        "Z03"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "all items match baseline",
+          "error": null
+        },
+        {
+          "zone_id": "Z02",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "all items match baseline",
+          "error": null
+        },
+        {
+          "zone_id": "Z03",
+          "foreign_item": true,
+          "score": 0.88,
+          "score_type": "self_reported",
+          "box": [
+            172,
+            759,
+            417,
+            850
+          ],
+          "reason": "foreign Saint Spring bottle placed horizontally on bottom shelf",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.03191925,
+      "cost_estimated": false,
+      "latency_ms": 52963,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

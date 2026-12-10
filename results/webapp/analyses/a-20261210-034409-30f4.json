@@ -1,0 +1,211 @@
+{
+  "id": "a-20261210-034409-30f4",
+  "camera": "pair-04",
+  "scenario": "current_2",
+  "image_sha": "1e506a2b4e5b2699",
+  "baseline_sha": "ef66c13764d53abb",
+  "created": "2026-12-10T03:44:09+05:30",
+  "finished": "2026-12-10T03:44:43+05:30",
+  "status": "done",
+  "settings": {
+    "mode": "whole",
+    "threshold": 0.5,
+    "dry_run": false
+  },
+  "models": [
+    {
+      "key": "clef",
+      "label": "Clef",
+      "model": "cloudflare/clef",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-04-current_2-clef-20261210-034409-3349",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.2942,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.9621,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.4054,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00051341,
+      "cost_estimated": false,
+      "latency_ms": 3627,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "jev",
+      "label": "Jev",
+      "model": "typesafe/jev-1.14",
+      "engine": "decision",
+      "status": "done",
+      "run_id": "pair-04-current_2-jev-20261210-034409-aa4f",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.2,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.96,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.21,
+          "score_type": "probability",
+          "box": null,
+          "reason": null,
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00030807,
+      "cost_estimated": false,
+      "latency_ms": 2840,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen",
+      "model": "qwen/qwen3-vl-235b-a22b-instruct",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-04-current_2-qwen-20261210-034409-54c6",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "No foreign items; products match baseline.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.95,
+          "score_type": "self_reported",
+          "box": [
+            1151,
+            10,
+            1248,
+            250
+          ],
+          "reason": "Sunkist bottle in Z04 zone, not its product.",
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.05,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "No foreign items; products match baseline.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.00057212,
+      "cost_estimated": false,
+      "latency_ms": 34747,
+      "warnings": [],
+      "errors": 0
+    },
+    {
+      "key": "gemini",
+      "label": "Gemini",
+      "model": "google/gemini-3.8-flash",
+      "engine": "vlm",
+      "status": "done",
+      "run_id": "pair-04-current_2-gemini-20261210-034409-4082",
+      "alert": true,
+      "flagged": [
+        "Z04"
+      ],
+      "zones": [
+        {
+          "zone_id": "Z03",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Shelf contents match baseline.",
+          "error": null
+        },
+        {
+          "zone_id": "Z04",
+          "foreign_item": true,
+          "score": 0.99,
+          "score_type": "self_reported",
+          "box": [
+            1152,
+            8,
+            1238,
+            252
+          ],
+          "reason": "Sunkist orange soda bottle placed on the right end instead of dark soda.",
+          "error": null
+        },
+        {
+          "zone_id": "Z01",
+          "foreign_item": false,
+          "score": 0.01,
+          "score_type": "self_reported",
+          "box": null,
+          "reason": "Shelf contents match baseline.",
+          "error": null
+        }
+      ],
+      "cost_usd": 0.006039,
+      "cost_estimated": false,
+      "latency_ms": 11177,
+      "warnings": [],
+      "errors": 0
+    }
+  ]
+}

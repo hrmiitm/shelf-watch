@@ -1,0 +1,23 @@
+# Secrets and local tooling
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.log
+*.pem
+*.key
+.claude/
+.codex/
+site/
+
+# Results: only what the live app and public/ are built from. Raw runs (full requests and responses) stay local,
+# and so do the benchmark's per-case files, which hold the test set's labels.
+results/*
+!results/webapp/
+results/webapp/runs/
+!results/cost_study/
+results/cost_study/*
+!results/cost_study/summary.json
