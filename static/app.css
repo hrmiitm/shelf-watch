@@ -349,11 +349,20 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 .viewer-tools { border-top: 1px solid var(--line); font-size: 12px; }
 .viewer-tools label { display: flex; align-items: center; gap: 8px; }
 .viewer-tools select { padding: 4px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--card); color: var(--text); font: inherit; }
-.viewer-stage { padding: 8px; background: var(--raised); }
-.viewer-figure { width: min(100%, calc(max(160px, 100dvh - 224px) * var(--frame-aspect))); overflow: visible; }
+.viewer-stage {
+  max-height: max(160px, calc(100dvh - 224px)); padding: 8px; overflow: auto; background: var(--raised);
+  scrollbar-gutter: stable both-edges;
+}
+.viewer-canvas { display: flex; justify-content: safe center; min-width: 100%; width: max-content; }
+.viewer-figure { flex: none; max-width: none; overflow: visible; margin: 0; }
 .viewer-figure img { width: 100%; max-height: none; border-radius: inherit; }
+.viewer-stage.zoomed .viewer-figure { cursor: grab; }
+.viewer-stage.panning .viewer-figure { cursor: grabbing; user-select: none; }
 .viewer-footer { justify-content: flex-end; }
 .viewer-footer a { text-decoration: none; }
+.zoom-controls { display: flex; align-items: center; gap: 4px; }
+.zoom-controls .icon-btn:disabled { opacity: .45; cursor: default; }
+.zoom-fit { justify-content: center; min-width: 52px; }
 .viewer-notice { flex: 1 1 180px; font-size: 12px; color: var(--flag); }
 .viewer-notice:empty { display: none; }
 .editor-overlay .zone { opacity: .45; }

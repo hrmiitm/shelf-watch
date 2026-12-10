@@ -3,13 +3,16 @@
 function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
   const dialog = el('dialog', { class: 'image-viewer', 'aria-labelledby': 'viewer-title' });
   const title = el('h2', { id: 'viewer-title' });
-  const img = el('img');
+  const img = el('img', { draggable: false });
   const figure = el('div', { class: 'figure viewer-figure' }, img);
+  const stage = el('div', { class: 'viewer-stage', tabindex: 0, 'aria-label': 'Image viewport' },
+    el('div', { class: 'viewer-canvas' }, figure));
   const draft = editing ? structuredClone(scenarioZones(cam, scenario)) : null;
   const zonePicker = editing ? el('select', { 'aria-label': 'Zone to edit' },
     draft.map(z => el('option', { value: z.zone_id }, z.zone_id))) : null;
   const notice = el('p', { class: 'viewer-notice', role: 'alert' });
-  let busy = false;
+  const zoomLevels = [1, 1.5, 2, 3, 4];
+  let busy = false, zoomIndex = 0, pan = null;
 
   const frameButton = (text, isBaseline) => el('button', { class: 'seg-btn', onclick: () => showFrame(isBaseline) }, text);
   const baselineButton = frameButton('Baseline', true), scenarioButton = frameButton(name, false);
@@ -18,31 +21,81 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
   const save = editing ? el('button', { class: 'btn btn-ghost btn-sm', onclick: () => commit(false) }, 'Save zones') : null;
   const check = editing ? el('button', { class: 'btn btn-sm', onclick: () => commit(true) }, 'Analyze selected zone') : null;
   const original = !editing ? el('a', { class: 'link', target: '_blank', rel: 'noopener' }, 'Open original') : null;
+  const zoomButton = (label, step, symbol) => el('button', { class: 'icon-btn', 'aria-label': label,
+    onclick: () => setZoom(zoomIndex + step) }, icon(symbol));
+  const zoomOut = zoomButton('Zoom out', -1, 'minus'), zoomIn = zoomButton('Zoom in', 1, 'plus');
+  const fit = el('button', { class: 'link zoom-fit mono', 'aria-label': 'Fit image', title: 'Fit image',
+    onclick: () => setZoom(0) }, '100%');
 
-  dialog.append(
+  dialog.append(...[
     el('header', { class: 'viewer-header' }, title, el('span', { class: 'grow' }),
       el('div', { class: 'seg', role: 'group', 'aria-label': 'Frame' }, baselineButton, scenarioButton), close),
     editing ? el('div', { class: 'viewer-tools' }, el('label', {}, 'Zone', zonePicker), reset,
       el('p', { class: 'muted' }, 'Drag the points or move a focused point with the arrow keys. The same outline applies to both frames.')) : null,
-    el('div', { class: 'viewer-stage' }, figure),
-    el('footer', { class: 'viewer-footer' }, notice, original, save, check),
-  );
+    stage,
+    el('footer', { class: 'viewer-footer' }, el('div', { class: 'zoom-controls', role: 'group', 'aria-label': 'Zoom' },
+      zoomOut, fit, zoomIn), el('span', { class: 'grow' }), notice, original, save, check),
+  ].filter(Boolean));
   img.addEventListener('load', draw);
   zonePicker?.addEventListener('change', draw);
   dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
-  const resize = new ResizeObserver(draw);
+  const resize = new ResizeObserver(entries => {
+    if (entries.some(entry => entry.target === stage)) sizeFrame();
+    draw();
+  });
   dialog.addEventListener('close', () => { resize.disconnect(); dialog.remove(); }, { once: true });
   document.body.append(dialog);
   showFrame(baseline);
   dialog.showModal();
+  setZoom(0);
+  resize.observe(stage);
   resize.observe(img);
+
+  stage.addEventListener('pointerdown', e => {
+    if (!zoomIndex || e.pointerType !== 'mouse' || e.button !== 0 || !figure.contains(e.target)
+        || e.target.closest('.zone-point')) return;
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('panning');
+  });
+  stage.addEventListener('pointermove', e => {
+    if (pan?.id === e.pointerId) stage.scrollTo(pan.left + pan.x - e.clientX, pan.top + pan.y - e.clientY);
+  });
+  stage.addEventListener('lostpointercapture', () => { pan = null; stage.classList.remove('panning'); });
+
+  function sizeFrame() {
+    const frame = baseline ? cam.baseline : scenario;
+    const padding = 16;
+    const fitWidth = Math.min(stage.clientWidth - padding,
+      (parseFloat(getComputedStyle(stage).maxHeight) - padding) * frame.w / frame.h);
+    if (fitWidth > 0) figure.style.width = `${fitWidth * zoomLevels[zoomIndex]}px`;
+  }
+
+  function setZoom(index) {
+    const viewport = stage.getBoundingClientRect(), before = figure.getBoundingClientRect();
+    const centerX = (viewport.left + viewport.right) / 2, centerY = (viewport.top + viewport.bottom) / 2;
+    const relativeX = before.width ? (centerX - before.left) / before.width : .5;
+    const relativeY = before.height ? (centerY - before.top) / before.height : .5;
+    zoomIndex = index;
+    zoomOut.disabled = index === 0;
+    zoomIn.disabled = index === zoomLevels.length - 1;
+    stage.classList.toggle('zoomed', index > 0);
+    fit.textContent = `${zoomLevels[index] * 100}%`;
+    sizeFrame();
+    requestAnimationFrame(() => {
+      if (!dialog.open || index !== zoomIndex) return;
+      const nextViewport = stage.getBoundingClientRect(), after = figure.getBoundingClientRect();
+      if (index) stage.scrollBy(after.left + relativeX * after.width - (nextViewport.left + nextViewport.right) / 2,
+        after.top + relativeY * after.height - (nextViewport.top + nextViewport.bottom) / 2);
+      else stage.scrollTo(0, 0);
+    });
+  }
 
   function showFrame(isBaseline) {
     baseline = isBaseline;
     const frame = baseline ? cam.baseline : scenario;
     title.textContent = editing ? `Edit zones · ${name}` : `${cam.name} · ${baseline ? 'Baseline' : name}`;
     img.alt = `${cam.name} ${baseline ? 'baseline' : name}`;
-    figure.style.setProperty('--frame-aspect', frame.w / frame.h);
     img.width = frame.w;
     img.height = frame.h;
     img.src = frame.url;
@@ -51,6 +104,7 @@ function openImageViewer(cam, scenario, name, run, baseline, editing = false) {
       button.classList.toggle('sel', selected);
       button.setAttribute('aria-pressed', String(selected));
     }
+    sizeFrame();
     draw();
   }
 

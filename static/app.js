@@ -45,6 +45,8 @@ const ICONS = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   expand: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  minus: '<path d="M5 12h14"/>',
+  plus: '<path d="M5 12h14m-7-7v14"/>',
 };
 function icon(name, size = 16) {
   const s = document.createElementNS(SVGNS, 'svg');
@@ -285,7 +287,7 @@ function renderSidebar() {
     const li = el('li', { class: 'cam' + (cam === cur ? ' cur' : ''), hidden, draggable: true, tabindex: 0, 'data-id': cam.id,
       'aria-current': cam === cur ? 'true' : null,
       onclick: () => selectCamera(cam.id), onkeydown: e => { if (e.key === 'Enter') selectCamera(cam.id); } },
-      el('img', { src: cam.baseline.url, alt: '', loading: 'lazy' }),
+      el('img', { src: cam.thumbnail || cam.baseline.url, alt: '', loading: 'lazy' }),
       el('div', { class: 'cam-text' }, el('span', { class: 'cam-name' }, cam.name), el('span', { class: 'cam-meta' }, glyph(st, text), text)));
     dragList(li, list, '.cam', 'y', ids => { state.cameras = ids.map(camById); savePrefs({ camera_order: ids }); renderSidebar(); });
     return li;
@@ -723,37 +725,46 @@ function goto(page) {
 }
 
 // ---------------------------------------------------------------- start
-function demoData() {
-  let prefs = {};
-  try { prefs = JSON.parse(localStorage.getItem('shelfwatch-demo-prefs') || '{}') || {}; } catch { /* use defaults */ }
+async function demoData() {
+  const response = await fetch(demoImage('cameras.json'));
+  if (!response.ok) throw new Error('Could not load the demo cameras');
+  const publicCameras = await response.json();
+  const prefs = { cameras_open: true };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem('shelfwatch-demo-prefs') || '{}')); } catch { /* use defaults */ }
   const models = [
     { key: 'clef', label: 'Clef', engine: 'decision' }, { key: 'jev', label: 'Jev', engine: 'decision' },
     { key: 'qwen', label: 'Qwen', engine: 'vlm' }, { key: 'gemini', label: 'Gemini', engine: 'vlm' },
   ];
-  const frame = file => ({ url: demoImage(file), w: DEMO.w, h: DEMO.h });
-  const zones = DEMO.zones.map(([x1, y1, x2, y2], i) => ({ zone_id: zid(i),
-    polygon: [[x1, y1], [x2, y1], [x2, y2], [x1, y2]].map(([x, y]) => [x / DEMO.w, y / DEMO.h]) }));
-  const camera = { id: 'demo-camera', name: 'Camera 02', baseline: frame('shelf.jpg'), zones, scenarios: [
-    { id: 'demo-clear', ...frame('shelf.jpg') }, { id: 'demo-alert', ...frame('shelf-later.jpg') },
-  ] };
-  const history = camera.scenarios.map(s => {
-    const alert = s.id === 'demo-alert', foreign = zid(DEMO.foreign.zone);
-    return { id: s.id, camera: camera.id, scenario: s.id, status: 'done', zones, models: models.map(m => ({
-      ...m, status: 'done', alert, flagged: alert ? [foreign] : [],
-      zones: zones.map(z => ({ zone_id: z.zone_id, foreign_item: alert && z.zone_id === foreign,
-        box: alert && z.zone_id === foreign && m.engine === 'vlm' ? DEMO.foreign.box : null,
-        reason: z.zone_id === foreign ? 'A different package is visible in this shelf zone' : null })),
-    })) };
+  const history = [];
+  const ordered = (items, ids = []) => {
+    const rank = new Map(ids.map((id, i) => [id, i]));
+    return items.sort((a, b) => (rank.get(a.id) ?? ids.length) - (rank.get(b.id) ?? ids.length));
+  };
+  const cameras = publicCameras.map(({ id, name, w, h, baseline, thumbnail, zones, scenarios }) => {
+    const frame = file => ({ url: demoImage(file), w, h });
+    const items = scenarios.map(({ image, flag }, i) => {
+      const scenarioId = `example-${i + 1}`;
+      history.push({ id: `${id}-${scenarioId}`, camera: id, scenario: scenarioId, status: 'done', zones,
+        models: models.map(m => ({ ...m, status: 'done', alert: Boolean(flag), flagged: flag ? [flag.zone_id] : [],
+          zones: zones.map(z => {
+            const foreign = z.zone_id === flag?.zone_id;
+            return { zone_id: z.zone_id, foreign_item: foreign,
+              box: foreign && m.engine === 'vlm' ? flag.box : null,
+              reason: foreign ? flag.reason : null };
+          }),
+        })),
+      });
+      return { id: scenarioId, ...frame(image) };
+    });
+    return { id, name, zones, baseline: frame(baseline), thumbnail: demoImage(thumbnail),
+      scenarios: ordered(items, prefs.scenario_order?.[id]) };
   });
-  const order = prefs.scenario_order?.[camera.id] || [];
-  const rank = id => order.includes(id) ? order.indexOf(id) : order.length;
-  camera.scenarios.sort((a, b) => rank(a.id) - rank(b.id));
-  return [{ models, demo: true }, [camera], prefs, history];
+  return [{ models, demo: true }, ordered(cameras, prefs.camera_order), prefs, history];
 }
 
 async function start() {
   const [config, cameras, prefs, history] = document.documentElement.dataset.appMode === 'demo'
-    ? demoData() : await Promise.all([api('/api/config'), api('/api/cameras'), api('/api/prefs'), api('/api/history')]);
+    ? await demoData() : await Promise.all([api('/api/config'), api('/api/cameras'), api('/api/prefs'), api('/api/history')]);
   Object.assign(state, { config, cameras, prefs });
   for (const a of history) if (!a.settings?.dry_run) (state.history[keyOf(a.camera, a.scenario)] ||= []).push(a);
 
@@ -763,6 +774,7 @@ async function start() {
 
   renderOverview();
   $('#live-status').hidden = !live();
+  if (config.demo) $('.sidebar-head p').textContent = `${plural(cameras.length, 'demo camera')} · drag to reorder`;
   renderSidebar(); renderMain();
   addEventListener('resize', () => { clearTimeout(start.rz); start.rz = setTimeout(refreshOverlays, 150); });
 
