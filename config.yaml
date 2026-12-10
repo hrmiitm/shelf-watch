@@ -45,6 +45,10 @@ models:
     price: {input: 0.75, output: 3.75}    # $0.0054 / $0.0119 per case (hidden reasoning tokens)
     image_tokens: {fixed: 1120}           # dry-run estimate only
 
+# Models the Shelf Watch web app shows and runs, live and static. Clef is left out for now; the CLI and the benchmark
+# still have every model above.
+webapp_models: [typesafe/jev-1.14, qwen/qwen3-vl-235b-a22b-instruct, google/gemini-3.8-flash]
+
 # Run settings. CLI flags override; every result records the values used.
 run:
   mode: whole               # whole: one call, full images | pairs: one call per zone, cropped

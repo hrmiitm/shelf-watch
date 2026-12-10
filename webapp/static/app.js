@@ -313,7 +313,7 @@ let prefSync = Promise.resolve();
 function savePrefs(patch) {
   Object.assign(state.prefs, patch);
   if (STATIC) {                                        // the static site keeps choices in this browser
-    localStorage.setItem('shelfwatch-static-prefs', JSON.stringify(state.prefs));
+    localStorage.setItem('shelfwatch-static-prefs', JSON.stringify({ ...state.prefs, _published: state.published }));
     return Promise.resolve();
   }
   prefSync = prefSync.then(() => api('/api/prefs', patch)).catch(e => toast(`Could not save preferences: ${e.message}`, true));
@@ -886,6 +886,57 @@ function poll(cam, s, id) {
   tick();
 }
 
+// ---------------------------------------------------------------- present mode
+// Full screen, one part of the page at a time: the opening, how it works, each saved check, the console and the
+// results. Arrow keys, Page Up/Down or Space move; Esc or Exit leaves. The page itself stays live and clickable.
+const present = {
+  on: false, i: 0,
+  slides() {
+    return [
+      ['The idea', $('#overview'), 'start'], ['How it works', $('.how'), 'center'],
+      ...[...document.querySelectorAll('#chapter-list .chapter')].map((c, n) => [`Saved check ${n + 1}`, c, 'center']),
+      ['Console', $('#console'), 'start'], ['Original results', $('#original-results'), 'start'],
+    ].filter(([, node]) => node);
+  },
+  async start() {
+    this.on = true;
+    document.documentElement.classList.add('presenting');
+    $('#present-bar').hidden = false;
+    try { await document.documentElement.requestFullscreen?.(); } catch { /* full screen refused: present in the window */ }
+    this.show(0);
+  },
+  stop() {
+    if (!this.on) return;
+    this.on = false;
+    document.documentElement.classList.remove('presenting');
+    $('#present-bar').hidden = true;
+    if (document.fullscreenElement) document.exitFullscreen?.();
+  },
+  show(i) {
+    const slides = this.slides();
+    this.i = Math.max(0, Math.min(i, slides.length - 1));
+    const [name, node, block] = slides[this.i];
+    if (node.id === 'original-results') renderOriginalResults();
+    if (node.id === 'console' || node.id === 'original-results') savePrefs({ page: node.id });
+    node.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block });
+    $('#present-where').textContent = `${this.i + 1} / ${slides.length} · ${name}`;
+    $('#present-prev').disabled = this.i === 0;
+    $('#present-next').disabled = this.i === slides.length - 1;
+  },
+  keys(e) {
+    if (!present.on || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.('input, select, textarea, [role="tablist"], [role="dialog"], .viewer')) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (e.key === 'Escape') present.stop();
+    else if (step) { e.preventDefault(); present.show(present.i + step); }
+  },
+};
+document.addEventListener('keydown', present.keys);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) present.stop(); });
+$('#present-prev').addEventListener('click', () => present.show(present.i - 1));
+$('#present-next').addEventListener('click', () => present.show(present.i + 1));
+$('#present-exit').addEventListener('click', () => present.stop());
+
 // ---------------------------------------------------------------- pages
 function goto(page) {
   savePrefs({ page });
@@ -906,7 +957,13 @@ async function staticData() {
     return r.json();
   };
   const [config, cameras, prefs, history] = await Promise.all(['config', 'cameras', 'prefs', 'history'].map(read));
-  try { Object.assign(prefs, JSON.parse(localStorage.getItem('shelfwatch-static-prefs') || '{}')); } catch { /* use the saved defaults */ }
+  // a visitor's own choices apply until a new version is published with different defaults
+  state.published = JSON.stringify(prefs);
+  try {
+    const { _published, ...mine } = JSON.parse(localStorage.getItem('shelfwatch-static-prefs') || '{}');
+    if (_published === state.published) Object.assign(prefs, mine);
+    else localStorage.removeItem('shelfwatch-static-prefs');
+  } catch { /* use the published defaults */ }
   await loadStaticLibrary(cameras);                     // shelves, photos and zone edits added in this browser
   const ordered = (items, ids = []) => {
     const rank = new Map(ids.map((id, i) => [id, i]));
@@ -934,8 +991,7 @@ async function start() {
   renderSidebar(); renderMain();
   addEventListener('resize', () => { clearTimeout(start.rz); start.rz = setTimeout(refreshOverlays, 150); });
 
-  $('#to-console').addEventListener('click', () => goto('console'));
-  $('#hero-console').addEventListener('click', () => goto('console'));
+  $('#present').addEventListener('click', () => present.start());
   $('#to-story').addEventListener('click', () => $('#chapter-list .chapter')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   $('#add-shelf').addEventListener('click', () => openShelfForm());
   $('#to-overview').addEventListener('click', () => goto('overview'));

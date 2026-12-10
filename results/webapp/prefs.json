@@ -2,11 +2,11 @@
   "page": "overview",
   "camera_order": [
     "pair-02",
+    "pair-06",
+    "pair-04",
     "pair-01",
     "pair-11",
     "pair-08",
-    "pair-04",
-    "pair-06",
     "pair-05",
     "pair-03",
     "pair-07",
@@ -14,7 +14,7 @@
     "pair-10",
     "pair-12"
   ],
-  "camera": "pair-11",
+  "camera": "pair-02",
   "runs": {
     "pair-02/current": "a-20261210-111939-922d",
     "pair-02/current_2": "a-20261210-111957-4944",

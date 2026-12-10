@@ -82,10 +82,13 @@ uv run python -m webapp                          # live app at http://127.0.0.1:
 uv run python -m webapp --budget-usd 1.00        # a higher cap; --dry-run makes no calls and hides Analyze
 uv run python -m webapp static                   # write public/ without starting the app
 uv run python -m webapp static --serve           # ... and serve it at http://127.0.0.1:8771 to check it
+uv run python -m http.server 8000 -d public      # or serve an already built public/ at http://127.0.0.1:8000
 ```
 
 `python -m webapp live` is the same as `python -m webapp`. Add `--no-publish` to stop without writing `public/`.
 
+- **Models shown.** `webapp_models` in `config.yaml` picks the models the web app shows and runs, live and static.
+  It is Jev, Qwen and Gemini for now; Clef is left out of the app but stays in the CLI and the benchmark.
 - **Live** analyzes frames, edits zones and adds shelves; every analysis is kept in `results/webapp/analyses/` (raw
   runs in `results/webapp/runs/`, not committed) and UI choices in `results/webapp/prefs.json`.
 - **Every Analyze click is a new model call.** Each chosen model gets one request with the two images and the zones
@@ -102,8 +105,10 @@ uv run python -m webapp static --serve           # ... and serve it at http://12
   how the agent works, then three saved checks picked by rule from the saved runs (more than half of the models give
   the vision model's answer: one zone flagged; several zones; none), each on a different camera. Each check replays its saved result whenever it
   scrolls into view (no model is called), and the round button steps through them to the console.
-- The console lists one baseline per camera; the first four in the order are the demo set, the rest sit behind
-  **More cameras**. Drag cameras and scenarios to reorder. The picked scenario is shown next to its baseline.
+- **Present** (top right of page 1) shows the whole page full screen as seven slides: the idea, how it works, the
+  three saved checks, the console and Original results. Arrow keys, Page Up/Down or Space move; Esc exits.
+- The console lists one baseline per camera; the first four in the order are the demo set (Camera 02, 06, 04, 01
+  by default), the rest sit behind **More cameras**, collapsed by default. Drag cameras and scenarios to reorder. The picked scenario is shown next to its baseline.
 - **Analyze all zones** (live) runs the chosen models at once; Jev and Gemini are chosen by default, and the models
   menu shows each one's cost relative to Jev. Double-click a frame to open the viewer: zoom, pan, **Edit zones**, and
   in live mode **Analyze selected zone**. Edited zones live in `results/webapp/zones/`; each analysis keeps the
@@ -176,6 +181,8 @@ label exactly):
 | Jev | 16 of 21 | Camera 04 s1, Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 10 s1 |
 | Qwen | 16 of 21 | Camera 01 s2, Camera 11 s2, Camera 03 s2, Camera 10 s1, Camera 12 s1 |
 | Clef | 14 of 21 | Camera 02 s2, Camera 01 s2, Camera 06 s1, Camera 05 s1, Camera 03 s2, Camera 07 s2, Camera 12 s1 |
+
+Clef is no longer shown in the web app (see `webapp_models`); its row is kept here as a record of that run.
 
 Claude suggested the labels from the images and zone outlines alone; the project owner then checked every
 scenario and has the final say (three changes: Camera 05 scenario 1 is clear, Camera 03 scenario 2 has pasted-in

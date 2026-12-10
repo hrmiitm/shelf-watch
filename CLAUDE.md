@@ -31,6 +31,8 @@ engines importable and UI-agnostic: `core.factory.build_engine` → `await engin
   `uv run python -m webapp` runs it locally with real calls; Ctrl+C writes the read-only copy into `public/`, which
   GitHub Actions deploys to https://hrmiitm.github.io/shelf-watch/ on push. One branch, `main`, holds everything.
   Both versions show only real saved results; every Analyze click is a new model call (`Cache-Control: no-cache`).
+- The web app shows and runs only `webapp_models` from `config.yaml` (Jev, Qwen, Gemini); Clef is left out of the
+  app for now but stays in the CLI and the benchmark.
 - The model chooser reads `results/cost_study/summary.json`, from a fresh rerun of all four models on all 21
   scenarios (2026-12-10, $0.21, no cache replays): per frame Clef 2.65×, Qwen 2.54× and Gemini 33.93× Jev.
 

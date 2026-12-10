@@ -97,11 +97,15 @@ class AppConfig(BaseModel):
     defaults: dict[EngineName, str]
     models: dict[str, Model]
     run: RunSettings
+    webapp_models: list[str] | None = None  # models the Shelf Watch web app shows and runs; None = all
 
     @model_validator(mode="after")
     def _defaults_exist(self) -> AppConfig:
         for engine, name in self.defaults.items():
             self.model(name, engine)
+        unknown = [n for n in self.webapp_models or [] if n not in self.models]
+        if unknown:
+            raise ConfigError(f"webapp_models has unknown models {unknown}; config.yaml has {sorted(self.models)}")
         return self
 
     def model(self, name: str, engine: EngineName) -> Model:

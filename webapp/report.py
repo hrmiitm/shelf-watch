@@ -28,6 +28,8 @@ def relative_cost(cfg: AppConfig) -> dict[str, Any] | None:
         return None
     summary = json.loads(path.read_text(encoding="utf-8"))
     summary.pop("benchmark", None)
+    keys = {m["key"] for m in model_list(cfg)}  # only the web app's models
+    summary["models"] = {k: v for k, v in summary["models"].items() if k in keys}
     return summary
 
 

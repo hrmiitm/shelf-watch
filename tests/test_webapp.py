@@ -118,10 +118,11 @@ def test_analysis_runs_every_model_and_is_kept(cfg, secrets, store):
     settings = make_settings(cfg)
     rec = start_analysis(store, cfg, secrets, settings, "pair-01", "current_2", factory(), wait=True)
     assert rec["status"] == "done" and rec["finished"]
-    assert [m["key"] for m in rec["models"]] == ["clef", "jev", "qwen", "gemini"]
+    assert [m["key"] for m in rec["models"]] == ["jev", "qwen", "gemini"]  # the web app's models (no Clef)
+    assert all(call["model"] != "cloudflare/clef" for call in FakeEngine.seen)
     by = {m["key"]: m for m in rec["models"]}
     assert by["gemini"]["flagged"] == ["Z02"] and by["gemini"]["zones"][1]["box"] == [170, 20, 220, 90]
-    assert by["clef"]["alert"] is False and by["clef"]["flagged"] == []
+    assert by["jev"]["alert"] is False and by["jev"]["flagged"] == []
     # models got only zone ids and polygons
     assert all(z.display_name == "" for call in FakeEngine.seen for z in call["zones"])
     # full results are written like run_case.py does, and history finds the run
@@ -129,7 +130,7 @@ def test_analysis_runs_every_model_and_is_kept(cfg, secrets, store):
         assert (store.runs_dir / m["run_id"] / "raw" / "pair-01-current_2.json").is_file()
     assert [h["id"] for h in store.history("pair-01", "current_2")] == [rec["id"]]
     assert store.history("pair-01", "current") == []
-    assert store.spent_usd() == pytest.approx(0.008)
+    assert store.spent_usd() == pytest.approx(0.006)
 
 
 def test_only_the_chosen_models_run(cfg, secrets, store):
@@ -160,7 +161,9 @@ def test_cost_study_summary(cfg, secrets, store):
     assert out["base"] == "jev" and out["frames"] == 3 and out["cached_replays"] == 0
     g = out["models"]["gemini"]
     assert g["relative"] == 30 and g["halves"] == [30, 30] and g["per_frame_ratio"]["min"] == 30
-    assert out["models"]["clef"]["relative"] == 2 and out["models"]["jev"]["relative"] == 1
+    assert (
+        out["models"]["qwen"]["relative"] == 3 and out["models"]["jev"]["relative"] == 1 and "clef" not in out["models"]
+    )
 
     # a repeat the gateway answered from its cache (same generation ids) is a replay, not a new measurement
     def save_ids(rec, tag):
@@ -187,13 +190,23 @@ def test_cost_study_summary(cfg, secrets, store):
     assert rerun["frames"] == 1 and rerun["since"] == since and summarize(store, cfg)["frames"] == 3
 
 
+def test_the_web_app_leaves_out_models_not_in_webapp_models(cfg):
+    """Clef stays in config.yaml for the CLI and benchmark, but the web app neither shows nor runs it."""
+    from webapp.report import relative_cost
+
+    assert "cloudflare/clef" in cfg.models and "cloudflare/clef" not in cfg.webapp_models
+    assert [m["key"] for m in model_list(cfg)] == ["jev", "qwen", "gemini"]
+    assert "clef" not in ((relative_cost(cfg) or {}).get("models") or {})
+    assert next(m["key"] for m in model_list(cfg.model_copy(update={"webapp_models": None}))) == "clef"
+
+
 def test_one_failing_model_does_not_stop_the_others(cfg, secrets, store):
     rec = start_analysis(
         store, cfg, secrets, make_settings(cfg), "pair-02", "current", factory("typesafe/jev-1.14"), wait=True
     )
     by = {m["key"]: m for m in rec["models"]}
     assert by["jev"]["status"] == "error" and "gateway said no" in by["jev"]["error"]
-    assert all(by[k]["status"] == "done" for k in ("clef", "qwen", "gemini"))
+    assert all(by[k]["status"] == "done" for k in ("qwen", "gemini"))
 
 
 def test_image_change_is_flagged_in_history(cfg, secrets, store, data):
@@ -226,7 +239,7 @@ def test_spend_cap_refuses_new_analyses(cfg, secrets, store):
 def test_dry_run_through_the_real_engines(cfg, empty_secrets, store):
     """Wiring check with the real engines: requests are built, nothing is sent, no secrets needed."""
     rec = start_analysis(store, cfg, empty_secrets, make_settings(cfg, dry_run=True), "pair-01", "current", wait=True)
-    assert [m["status"] for m in rec["models"]] == ["done"] * 4, [m.get("error") for m in rec["models"]]
+    assert [m["status"] for m in rec["models"]] == ["done"] * 3, [m.get("error") for m in rec["models"]]
     assert all(m["cost_estimated"] and m["zones"][0]["foreign_item"] is None for m in rec["models"])
     assert any(m["cost_usd"] for m in rec["models"]) and store.spent_usd() == 0  # estimates never count as spend
 
@@ -256,10 +269,10 @@ def test_http_routes(server):
     assert status == 200 and b"Shelf Watch" in body and ctype.startswith("text/html")
     assert get(server + "/static/app.js")[1].startswith(("text/javascript", "application/javascript"))
     cfg = json.loads(get(server + "/api/config")[2])
-    assert [m["label"] for m in cfg["models"]] == ["Clef", "Jev", "Qwen", "Gemini"]
+    assert [m["label"] for m in cfg["models"]] == ["Jev", "Qwen", "Gemini"]
     assert "relative_cost" in cfg  # null until the cost study has run
     report = json.loads(get(server + "/api/report")[2])
-    assert [m["key"] for m in report["models"]] == ["clef", "jev", "qwen", "gemini"] and report["accuracy"] is None
+    assert [m["key"] for m in report["models"]] == ["jev", "qwen", "gemini"] and report["accuracy"] is None
     cams = json.loads(get(server + "/api/cameras")[2])
     _, ctype, png = get(server + cams[0]["scenarios"][0]["url"])
     assert ctype == "image/png" and png.startswith(b"\x89PNG")
@@ -270,7 +283,7 @@ def test_http_routes(server):
         if rec["status"] == "done":
             break
         threading.Event().wait(0.05)
-    assert rec["status"] == "done" and rec["budget"]["spent_usd"] == pytest.approx(0.008)
+    assert rec["status"] == "done" and rec["budget"]["spent_usd"] == pytest.approx(0.006)
 
 
 def test_scenario_edit_and_selected_zone_analysis(server, data):
@@ -373,12 +386,7 @@ def test_static_site_is_a_copy_of_the_live_data(cfg, secrets, store, data, tmp_p
         assert not url.startswith("/") and (out / url.split("?")[0]).is_file()  # relative: works under a Pages path
     assert read("prefs") == {"camera_order": ["pair-02", "pair-01"], "runs": {"pair-01/current": real["id"]}}
     assert read("report")["accuracy"] is None  # no labels in this data folder
-    assert read("config")["static"] and [m["key"] for m in read("config")["models"]] == [
-        "clef",
-        "jev",
-        "qwen",
-        "gemini",
-    ]
+    assert read("config")["static"] and [m["key"] for m in read("config")["models"]] == ["jev", "qwen", "gemini"]
     assert 'data-app-mode="static"' in (out / "index.html").read_text()
     assert not list(out.rglob("*.png")) and not (out / "snapshot" / "runs").exists()  # display copies only, no raw runs
 
@@ -412,7 +420,7 @@ def test_accuracy_scores_the_cost_study_runs_against_the_labels(cfg, secrets, st
     score = accuracy(store, cfg, study)
     # the fake flags Z02 for vision models and nothing for decision models; pair-02 is skipped (image changed)
     assert score["frames"] == 2 and score["uncertain"] == 1 and score["reviewed"] == 0
-    assert {k: v["correct"] for k, v in score["models"].items()} == {"clef": 1, "jev": 1, "qwen": 1, "gemini": 1}
+    assert {k: v["correct"] for k, v in score["models"].items()} == {"jev": 1, "qwen": 1, "gemini": 1}
     assert score["models"]["qwen"]["pct"] == 50.0
     assert accuracy(store, cfg, None) is None
     # the console gets the reference answers for labels on the current image only
@@ -433,7 +441,7 @@ def test_every_analyze_click_is_a_new_call(cfg, secrets, store):
     settings = make_settings(cfg)
     first = start_analysis(store, cfg, secrets, settings, "pair-01", "current", factory(), wait=True)
     second = start_analysis(store, cfg, secrets, settings, "pair-01", "current", factory(), wait=True)
-    assert first["id"] != second["id"] and len(FakeEngine.seen) == 8
+    assert first["id"] != second["id"] and len(FakeEngine.seen) == 6
     assert {m["run_id"] for m in first["models"]}.isdisjoint(m["run_id"] for m in second["models"])
 
 
@@ -479,8 +487,8 @@ def test_static_export_refuses_to_publish_a_secret(cfg, secrets, store, tmp_path
 
 
 def test_static_export_checks_the_saved_results_it_is_committed_with(cfg, secrets, store, tmp_path):
-    rec = start_analysis(store, cfg, secrets, make_settings(cfg), "pair-01", "current", factory("cloudflare/clef"),
-                         wait=True)  # fmt: skip
+    fail = factory("google/gemini-3.8-flash")
+    rec = start_analysis(store, cfg, secrets, make_settings(cfg), "pair-01", "current", fail, wait=True)
     path = store.dir / "analyses" / f"{rec['id']}.json"
     path.write_text(path.read_text().replace("gateway said no", "ConnectError: foundry.example.com unreachable"))
     with pytest.raises(SystemExit, match="contains a secret"):

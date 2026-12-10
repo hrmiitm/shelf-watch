@@ -37,8 +37,10 @@ RUNNING: set[threading.Thread] = set()
 
 
 def model_list(cfg: AppConfig) -> list[dict[str, str]]:
-    known = [n for n in LABELS if n in cfg.models]
-    others = [n for n in cfg.models if n not in LABELS]
+    """The web app's models (`webapp_models` in config.yaml, else all), in a fixed order."""
+    names = [n for n in cfg.models if cfg.webapp_models is None or n in cfg.webapp_models]
+    known = [n for n in LABELS if n in names]
+    others = [n for n in names if n not in LABELS]
     out = []
     for name in known + others:
         key, label = LABELS.get(name, (name.split("/")[-1], name.split("/")[-1]))

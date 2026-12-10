@@ -254,13 +254,15 @@ section 5.
 
 - Page 1 is a top-down story: the problem, an alert preview built from saved verdicts, how it works, then three
   saved checks chosen by rule from saved runs (a majority gives the vision model's answer: one zone, several, none),
-  replayed on scroll.
+  replayed on scroll. **Present** (top right) shows the page full screen as seven slides; Esc exits.
   It never calls a model and never shows the labelled benchmark. The console compares each selected scenario with its
   baseline side by side, with zones. Original results plots frames right against cost per frame for each model
   (cost relative to the cheapest model, log axis by default, linear on request) above the model table.
-- The first four cameras in the saved order are visible by default. **More cameras** opens the rest. Camera and
-  scenario order, theme, model choices and selected runs persist. The console runs Jev and Gemini by default,
-  with Clef and Qwen available in the model chooser.
+- The first four cameras in the saved order (Camera 02, 06, 04, 01) are visible by default. **More cameras** opens
+  the rest and starts collapsed. Camera and scenario order, theme, model choices and selected runs persist. The
+  static site resets a visitor's saved choices when the published defaults change.
+- `webapp_models` in `config.yaml` lists the models the web app shows and runs: Jev, Qwen and Gemini. Clef is left
+  out of the app for now but stays in the CLI and the benchmark. The console runs Jev and Gemini by default.
 - The 12 cameras have 21 scenarios. The console saves analysis history and raw model runs in `results/webapp/`.
 - **Add shelf** and **Add scenario** write uploaded photos under `results/webapp/`. The original showcase assets
   remain read-only. The static site stores a visitor's photos and zone edits in that browser's IndexedDB.
@@ -276,5 +278,5 @@ section 5.
   cache replays; those runs are the ones shown. With Jev at 1×, reported costs per frame were Clef 2.65×, Qwen 2.54×
   and Gemini 33.93×. The chooser reads `results/cost_study/summary.json`. See the README for the spread and how to
   rerun or recompute it. Scored against `data/labels.json` (exact set of flagged zones per frame), the same runs
-  got Gemini 19/21, Jev 16/21, Qwen 16/21 and Clef 14/21 right. The console shows the reference answer per
+  got Gemini 19/21, Jev 16/21, Qwen 16/21 and Clef 14/21 right (Clef is no longer shown in the app). The console shows the reference answer per
   scenario and marks each shown model's answer as right, a false alarm or a miss (`reference` in the config).
