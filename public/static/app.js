@@ -161,9 +161,9 @@ function cropThumb(img, box, size = 56) {
   const clamp = (v, max) => Math.min(Math.max(v, side / 2), max - side / 2);
   const left = clamp((x0 + x1) / 2, img.w) - side / 2, top = clamp((y0 + y1) / 2, img.h) - side / 2;
   return el('span', {
-    class: 'thumb', 'aria-hidden': 'true',
+    class: 'crop-thumb', 'aria-hidden': 'true',
     style: `background-image:url("${img.url}");background-size:${img.w * k}px ${img.h * k}px;background-position:${-left * k}px ${-top * k}px`,
-  }, el('span', { class: 'thumb-box', style: `left:${(x0 - left) * k}px;top:${(y0 - top) * k}px;width:${(x1 - x0) * k}px;height:${(y1 - y0) * k}px` }));
+  }, el('span', { class: 'crop-thumb-box', style: `left:${(x0 - left) * k}px;top:${(y0 - top) * k}px;width:${(x1 - x0) * k}px;height:${(y1 - y0) * k}px` }));
 }
 
 function storyPhone(chapters) {
@@ -326,10 +326,12 @@ const answeredModels = run => runModels(run).filter(m => m.status === 'done' && 
 const flagCount = run => answeredModels(run).filter(m => m.alert).length;
 // The reference answer (data/labels.json, checked by the project owner) for a run on the image it was made on.
 // A model's answer is right when it flags exactly those zones; a single-zone run is judged on that zone only.
+// Only a run on the image and the zones the label was judged on is graded.
 function referenceFor(key, run) {
   const ref = state.config.reference?.[key];
   if (!ref || !run || run.image_changed) return null;
-  return run.zone_id ? ref.filter(z => z === run.zone_id) : ref;
+  if (run.zones && JSON.stringify(run.zones) !== JSON.stringify(ref.zones)) return null;
+  return run.zone_id ? ref.foreign.filter(z => z === run.zone_id) : ref.foreign;
 }
 function grade(m, ref) {
   const flagged = m.flagged || [];
@@ -363,11 +365,22 @@ function glyph(st, label) {
 }
 
 // ---------------------------------------------------------------- sidebar: demo set first, the rest behind "More cameras"
+// wrong answers of the shown models, per scenario of a camera: [{ name: 'Scenario 1', n }]
+function wrongByScenario(cam) {
+  return cam.scenarios.map((s, i) => {
+    const key = keyOf(cam.id, s.id);
+    return { name: `Scenario ${i + 1}`, n: wrongModels(key, selectedRun(key)).length };
+  }).filter(x => x.n);
+}
+const wrongText = wrong => {
+  const n = wrong.reduce((sum, x) => sum + x.n, 0);
+  return `${n} wrong · ${wrong.length > 1 ? `Scenarios ${wrong.map(x => x.name.split(' ')[1]).join(', ')}` : wrong[0].name}`;
+};
 function camStatus(cam) {
   if (!cam.scenarios.length) return { st: 'none', text: 'Baseline only' };
   const sts = cam.scenarios.map(s => runStatus(selectedRun(keyOf(cam.id, s.id))));
   const n = sts.filter(x => x.st === 'flag').length;
-  const wrong = cam.scenarios.reduce((sum, s) => { const key = keyOf(cam.id, s.id); return sum + wrongModels(key, selectedRun(key)).length; }, 0);
+  const wrong = wrongByScenario(cam);
   const out = n ? { st: 'flag', text: cam.scenarios.length > 1 ? `${n} of ${cam.scenarios.length} scenarios flagged` : 'Flagged' }
     : ['running', 'error', 'ok'].map(st => sts.find(x => x.st === st)).find(Boolean) || { st: 'none', text: 'Not analysed' };
   return { ...out, wrong };
@@ -384,8 +397,8 @@ function renderSidebar() {
       onclick: () => selectCamera(cam.id), onkeydown: e => cameraKeys(e, cam, i) },
       el('img', { src: cam.thumbnail || cam.baseline.url, alt: '', loading: 'lazy', draggable: false }),
       el('div', { class: 'cam-text' }, el('span', { class: 'cam-name' }, cam.name), el('span', { class: 'cam-meta' }, glyph(st, text), text),
-        wrong ? el('span', { class: 'cam-meta cam-wrong', title: 'Answers of the shown models that differ from the reference' },
-          glyph('error', 'Wrong'), `${plural(wrong, 'wrong answer')}`) : null));
+        wrong.length ? el('span', { class: 'cam-meta cam-wrong', title: 'Answers of the shown models that differ from the reference answer' },
+          glyph('error', 'Wrong'), wrongText(wrong)) : null));
     dragList(li, list, '.cam', 'y', orderCameras);
     return li;
   });
@@ -506,6 +519,7 @@ function renderMain() {
     el('h1', {}, cam.name),
     el('span', { class: 'meta mono' }, [plural(scenarioZones(cam, s).length, 'zone'), plural(cam.scenarios.length, 'scenario'),
       flagged ? `${flagged} of ${cam.scenarios.length} flagged` : null].filter(Boolean).join(' · ')),
+    wrongByScenario(cam).length ? el('span', { class: 'meta cam-wrong' }, glyph('error', 'Wrong'), wrongText(wrongByScenario(cam))) : null,
     el('button', { class: 'btn btn-ghost btn-sm add-scenario', onclick: () => openShelfForm(cam) }, icon('plus'), 'Add scenario'));
   main.replaceChildren(...[head, s ? filmstrip(cam, s) : null, scenarioView(cam, s)].filter(Boolean));
   const strip = main.querySelector('.strip-scen'), sel = strip?.querySelector('.thumb.sel');   // keep the selection in view, strip only
@@ -521,12 +535,13 @@ function filmstrip(cam, cur) {
   const strip = el('nav', { class: 'strip', 'aria-label': 'Scenarios' });
   const scen = el('div', { class: 'strip-scen', role: 'tablist', 'aria-label': 'Scenarios' });
   cam.scenarios.forEach((s, i) => {
-    const { st, text, long } = runStatus(selectedRun(keyOf(cam.id, s.id)));
+    const key = keyOf(cam.id, s.id), run = selectedRun(key), { st, text, long } = runStatus(run), wrong = wrongModels(key, run).length;
     const t = el('button', { class: `thumb scen${s === cur ? ' sel' : ''}`, role: 'tab', 'aria-selected': s === cur, 'data-id': s.id,
       tabindex: s === cur ? 0 : -1, draggable: true, title: 'Drag to reorder (Alt + arrow keys)',
       onclick: () => selectScenario(cam, s.id), onkeydown: e => stripKeys(e, cam, s.id) },
       el('span', { class: 'thumb-img' }, el('img', { src: s.url, alt: '', loading: 'lazy', draggable: false }), el('span', { class: 'grip', 'aria-hidden': 'true' })),
-      el('span', { class: 'thumb-text' }, el('span', { class: 'thumb-label' }, `Scenario ${i + 1}`), el('span', { class: 'thumb-sub' }, glyph(st, long || text), text)));
+      el('span', { class: 'thumb-text' }, el('span', { class: 'thumb-label' }, `Scenario ${i + 1}`), el('span', { class: 'thumb-sub' }, glyph(st, long || text), text),
+        wrong ? el('span', { class: 'thumb-sub cam-wrong' }, glyph('error', 'Wrong'), `${wrong} wrong`) : null));
     dragList(t, scen, '.thumb.scen', 'x', ids => {
       cam.scenarios = ids.map(id => cam.scenarios.find(x => x.id === id));
       savePrefs({ scenario_order: { ...(state.prefs.scenario_order || {}), [cam.id]: ids } });
@@ -726,8 +741,14 @@ function modelMenu() {
   const pop = el('div', { class: 'menu', role: 'dialog', 'aria-label': 'Models', hidden: true },
     el('div', { class: 'menu-head' }, el('b', {}, 'Models'), rc ? el('span', { class: 'muted' }, `Cost vs ${modelLabel(rc.base)}`) : null),
     ...rows, rc ? costCheck(rc) : null);
-  const outside = e => { if (!wrap.contains(e.target)) toggle(false); };
-  const esc = e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } };
+  // a redraw replaces the menu: the old menu's listeners then remove themselves instead of closing the new one
+  const gone = () => {
+    if (wrap.isConnected) return false;
+    document.removeEventListener('click', outside); document.removeEventListener('keydown', esc);
+    return true;
+  };
+  const outside = e => { if (!gone() && !wrap.contains(e.target)) toggle(false); };
+  const esc = e => { if (!gone() && e.key === 'Escape') { toggle(false); btn.focus(); } };
   function toggle(force) {
     const open = force ?? pop.hidden;
     state.menuOpen = open;

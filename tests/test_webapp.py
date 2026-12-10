@@ -416,7 +416,15 @@ def test_accuracy_scores_the_cost_study_runs_against_the_labels(cfg, secrets, st
     assert score["models"]["qwen"]["pct"] == 50.0
     assert accuracy(store, cfg, None) is None
     # the console gets the reference answers for labels on the current image only
-    assert reference(store) == {"pair-01/current": ["Z02"], "pair-01/current_2": []}
+    ref = reference(store)
+    assert {k: v["foreign"] for k, v in ref.items()} == {"pair-01/current": ["Z02"], "pair-01/current_2": []}
+    assert ref["pair-01/current"]["zones"] == runs[0]["zones"]  # the run used the labelled zones, so it is graded
+    # a run on edited zones is not graded against labels made on the original zones
+    edited = [{"zone_id": "Z01", "polygon": [[0, 0], [1, 0], [1, 1], [0, 1]]}]
+    store.set_zones("pair-01", "current_2", edited)
+    later = start_analysis(store, cfg, secrets, settings, "pair-01", "current_2", factory(), wait=True)
+    assert later["zones"] != ref["pair-01/current_2"]["zones"]  # the console leaves this run ungraded
+    assert accuracy(store, cfg, {"since": runs[0]["created"], "generated": "2999-01-01T00:00:00+00:00"})["frames"] == 2
 
 
 def test_every_analyze_click_is_a_new_call(cfg, secrets, store):

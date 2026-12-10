@@ -115,8 +115,9 @@ uv run python -m webapp static --serve           # ... and serve it at http://12
   [Results](#results-real-runs-2026-12-10-all-via-llm-foundry--openrouter).
 - **Reference check.** Where a scenario has a reference answer, the console shows it under the verdict and marks
   each shown model: right, false alarm (flagged a zone with no foreign item) or missed. A false alarm is also tagged
-  on the model's finding, and the sidebar counts the shown models' wrong answers per camera. Counts follow the
-  models chosen in the model menu.
+  on the model's finding. The sidebar, camera header and scenario thumbnails count the shown models' wrong answers
+  and name the scenario. Every count follows the models chosen in the model menu and the selected run. A run made
+  on edited zones or an older image is not graded, as the labels were judged on the original zones and image.
 - Light and dark mode follow the system until the theme button picks one.
 - The spend cap is for one session: what this run of the app spends (dry runs excluded). A new analysis is refused
   (HTTP 402) when it could pass the cap.

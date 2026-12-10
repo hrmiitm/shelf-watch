@@ -12,8 +12,9 @@ from datetime import datetime
 from typing import Any
 
 from core.config import ROOT, AppConfig
+from core.zones import load_zones_file
 from webapp.runner import model_list
-from webapp.store import Store, file_sha
+from webapp.store import Store, file_sha, zone_geometry
 
 # The static site in the repository; GitHub Pages deploys this folder.
 PUBLIC = ROOT / "public"
@@ -47,15 +48,21 @@ def labels(store: Store) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")).get("scenarios", {}) if path.is_file() else {}
 
 
-def reference(store: Store) -> dict[str, list[str]]:
-    """The reference answer per "camera/scenario" (its foreign zones), for labels made on the image now on disk.
-    The console shows it next to each model's answer to point out false alarms and misses; never sent to a model."""
+def labelled_zones(store: Store, camera: str) -> list[dict[str, Any]]:
+    """The zones the labels were judged on: the camera's original zones.json (not any later edit)."""
+    return zone_geometry(load_zones_file(store.camera_dir(camera) / "zones.json"))
+
+
+def reference(store: Store) -> dict[str, dict[str, Any]]:
+    """The reference answer per "camera/scenario" (its foreign zones and the zones they were judged on), for labels
+    made on the image now on disk. The console grades a run against it only when the run used those same zones, to
+    point out false alarms and misses; never sent to a model."""
     out = {}
     for key, mark in labels(store).items():
         camera, scenario = key.split("/")
         try:
             if file_sha(store.scenario_path(camera, scenario)) == mark["image_sha"]:
-                out[key] = sorted(mark["foreign_zones"])
+                out[key] = {"foreign": sorted(mark["foreign_zones"]), "zones": labelled_zones(store, camera)}
         except KeyError:
             continue
     return out
@@ -79,10 +86,13 @@ def accuracy(store: Store, cfg: AppConfig, study: dict[str, Any] | None) -> dict
                 continue
         except KeyError:
             continue
+        zones = labelled_zones(store, camera)
         runs = [
             run
             for run in store.history(camera, scenario)
-            if usable(run) and t0 <= datetime.fromisoformat(run["created"]) <= t1
+            if usable(run)
+            and t0 <= datetime.fromisoformat(run["created"]) <= t1
+            and run.get("zones", zones) == zones  # judged on the labelled zones only
         ]
         run = next((r for r in reversed(runs) if all(m["status"] == "done" for m in r["models"])), None)
         if not run:
