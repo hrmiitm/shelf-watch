@@ -125,27 +125,20 @@ function stepper(label, unit, value, min, max, onChange) {
 }
 
 // The estimate shown in the results table: the visitor's cameras × checks a day, priced at each model's average
-// billed cost per frame. Returns the controls, the plain-language summary and the two cells per model.
-function costEstimate(priced, cost, acc, frames) {
+// billed cost per frame (shown in the line under the heading). Returns the controls and the two cells per model.
+const perFrame = v => `$${Number(v.toPrecision(2))}`;
+
+function costEstimate(priced, cost) {
   const plan = { cameras: 50, checks: 2 };
   const totals = el('p', { class: 'estimate-total' });
-  const said = el('p', { class: 'estimate-said' });
   const group = el('th', { scope: 'colgroup', colspan: 2, class: 'est est-group' });
   const cells = new Map(priced.map(m => [m.key, [el('td', { class: 'mono est' }), el('td', { class: 'mono est estimate-month' })]]));
-  const leader = priced.reduce((a, b) => (acc(b.key)?.correct ?? -1) > (acc(a.key)?.correct ?? -1) ? b : a);
-  const cheapest = priced[0];
   const update = () => {
     const daily = plan.cameras * plan.checks;
     const day = m => cost(m.key).per_frame_usd * daily;
     totals.replaceChildren(
       el('b', { class: 'mono' }, count(daily)), ' checks a day · ', el('b', { class: 'mono' }, count(daily * 30)), ' a month');
     group.textContent = `Estimate · ${count(plan.cameras)} ${plan.cameras === 1 ? 'camera' : 'cameras'} × ${plan.checks} a day`;
-    const name = m => acc(m.key) ? `${m.label} (${acc(m.key).correct} of ${frames} right)` : m.label;
-    const month = m => el('b', {}, money(day(m) * 30));
-    said.replaceChildren(...(leader === cheapest
-      ? [`${name(leader)} is both the most accurate and the cheapest here, at about `, month(leader), ' a month.']
-      : [`At that size, the cheapest model, ${name(cheapest)}, would cost about `, month(cheapest), ' a month, and the most accurate, ',
-        `${name(leader)}, about `, month(leader), ' a month.']));
     for (const m of priced) {
       const [d, mo] = cells.get(m.key);
       d.textContent = money(day(m));
@@ -153,17 +146,16 @@ function costEstimate(priced, cost, acc, frames) {
     }
   };
   update();
+  const rates = priced.flatMap((m, i) => [i ? ' · ' : '', `${m.label} `, el('span', { class: 'mono' }, perFrame(cost(m.key).per_frame_usd))]);
   const controls = el('div', { class: 'estimate' },
-    el('h3', {}, 'Estimate the cost for a store'),
-    el('p', { class: 'muted' }, 'Set how many cameras the store has and how often each one is checked. ' +
-      'One check is one photo sent to one model. The last two columns of the table follow these numbers.'),
+    el('h3', {}, 'Estimated cost for a store'),
+    el('p', { class: 'estimate-sub' }, 'Average cost per frame: ', ...rates, '. One check is one frame sent to one model.'),
     el('div', { class: 'estimate-inputs' },
       stepper('Cameras', 'cameras', plan.cameras, 1, 100000, n => { plan.cameras = n; update(); }),
       el('span', { class: 'estimate-op', 'aria-hidden': 'true' }, '×'),
       stepper('Checks a day, per camera', 'checks', plan.checks, 1, 288, n => { plan.checks = n; update(); }),
       el('span', { class: 'estimate-op', 'aria-hidden': 'true' }, '='),
-      totals),
-    said);
+      totals));
   return { controls, group, cells };
 }
 
@@ -202,7 +194,7 @@ async function renderOriginalResults() {
     }
 
     const max = Math.max(...priced.map(m => cost(m.key).relative));
-    const est = priced.every(m => cost(m.key).per_frame_usd) ? costEstimate(priced, cost, acc, rc.frames) : null;
+    const est = priced.every(m => cost(m.key).per_frame_usd) ? costEstimate(priced, cost) : null;
     const table = reportTable('Accuracy, cost per frame and estimated cost',
       ['Model', 'Answer', 'Frames right', `Cost per frame, vs ${base}`, ...(est ? ['Per day', 'Per month (30 days)'] : [])],
       est && [el('td', { colspan: 4 }), est.group]);
@@ -215,16 +207,12 @@ async function renderOriginalResults() {
         el('b', { class: 'mono' }, times(cost(m.key).relative)))),
       ...(est ? est.cells.get(m.key) : []))));
     parts.push(table.region, el('p', { class: 'muted report-note' },
-      `Billed cost of real runs on all ${rc.frames} saved scenarios of these cameras, with ${base} as 1×. ` +
-      (!accuracy ? 'No reference labels are saved yet.'
-        : 'A frame counts as right when the flagged zones match the reference label exactly. ' +
-          (accuracy.reviewed === accuracy.frames ? 'Every label was checked by hand by the project owner.'
-            : `The labels were made by eye from the images; ${accuracy.reviewed} of ${accuracy.frames} have been checked by the project owner so far` +
-              (accuracy.uncertain ? `, and ${accuracy.uncertain} unchecked ones are judgment calls.` : '.'))) +
-      (est ? ' The estimate covers model fees only: each model’s average billed cost per frame in these runs ' +
-        `(${new Date(rc.generated).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}), times the checks. ` +
-        'Cameras with more zones cost more per check, and prices can change. Cameras, servers and storage are not ' +
-        'included. Running two models on every photo costs the two added together.' : '')));
+      `Real billed runs on ${rc.frames} scenarios, ${base} = 1×. ` +
+      (!accuracy ? 'No reference labels yet. '
+        : 'Right = flagged zones match the ' +
+          (accuracy.reviewed === accuracy.frames ? 'hand-checked label exactly. '
+            : `label exactly (${accuracy.reviewed} of ${accuracy.frames} hand-checked). `)) +
+      (est ? 'Estimate: model fees only, 30-day month.' : '')));
     content.replaceChildren(el('section', { class: 'report-card' }, parts));
   } catch (error) {
     content.replaceChildren(el('p', { class: 'warn-text', role: 'alert' }, error.message));

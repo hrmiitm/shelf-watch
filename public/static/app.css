@@ -639,7 +639,7 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 /* cost estimate on Original results: controls above the table, two estimate columns at its end */
 .estimate { margin: 8px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
 .estimate h3 { font-size: 1rem; font-weight: 600; }
-.estimate-inputs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 12px 0; }
+.estimate-inputs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 12px 0 4px; }
 .estimate-field { display: grid; gap: 6px; }
 .estimate-label { font-size: 0.857rem; color: var(--text-2); }
 .stepper { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); }
@@ -657,8 +657,8 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 .estimate-op { height: 36px; display: inline-flex; align-items: center; color: var(--muted); font: 400 1rem var(--mono); }
 .report-card .estimate-total { margin: 0; height: 36px; display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
 .estimate-total b { color: var(--text); font-weight: 500; }
-.report-card .estimate-said { margin: 0; color: var(--text); }
-.estimate-said b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.report-card .estimate-sub { margin: 2px 0 0; font-size: 0.857rem; color: var(--muted); }
+.estimate-sub .mono { color: var(--text-2); }
 .report-table .group-row td, .report-table .group-row th { border-top: 0; padding-bottom: 0; }
 .report-table .est { background: var(--accent-soft); text-align: right; }
 .report-table .est-group { text-align: center; color: var(--accent); font-size: 0.857rem; font-weight: 500; border-radius: 8px 8px 0 0; padding-bottom: 4px; }
