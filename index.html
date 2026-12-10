@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-app-mode="demo">
+<html lang="en" data-app-mode="static">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelf Watch</title>
-<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="static/favicon.svg?v=d65c28bf1e10" type="image/svg+xml">
 <script>document.documentElement.dataset.theme = localStorage.getItem('shelfwatch-theme') || 'system';</script>
-<link rel="stylesheet" href="static/app.css?v=6fd74cb24b25">
+<link rel="stylesheet" href="static/app.css?v=02c683666939">
 </head>
 <body>
 
@@ -50,6 +50,7 @@
     <button class="link open-report">Original results</button>
     <span class="grow"></span>
     <span class="live-status" id="live-status" hidden><span aria-hidden="true"></span>Live</span>
+    <span class="saved-status" id="saved-status" hidden title="A read-only copy of the live app's saved results"><span aria-hidden="true"></span>Saved results</span>
     <button class="icon-btn theme-btn" aria-label="Switch light or dark mode"></button>
   </header>
 
@@ -73,15 +74,15 @@
   </header>
   <div class="report-intro">
     <h1 id="report-heading">Original run results</h1>
-    <p>Saved model verdicts from the original benchmark and showcase photos.</p>
+    <p>Saved model verdicts: the labelled benchmark and every analysed scenario in this console.</p>
   </div>
   <div id="report-content"></div>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="static/shelf-library.js?v=43eb6be8ede2"></script>
-<script src="static/run-report.js?v=41034313c763"></script>
+<script src="static/shelf-library.js?v=488c05f0587b"></script>
+<script src="static/run-report.js?v=9c7c03429a4b"></script>
 <script src="static/image-viewer.js?v=3bbf97f802cc"></script>
-<script src="static/app.js?v=ef9a50be176c"></script>
+<script src="static/app.js?v=cde02cbfcfb7"></script>
 </body>
 </html>

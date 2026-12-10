@@ -1,6 +1,6 @@
 'use strict';
 
-// The static demo keeps user photos and geometry in this browser's IndexedDB.
+// The static site keeps shelves, photos and zone edits added by a visitor in this browser's IndexedDB.
 function demoLibrary(record) {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open('shelfwatch-demo-library', 1);
@@ -18,7 +18,7 @@ function demoLibrary(record) {
   });
 }
 
-async function loadDemoLibrary(cameras) {
+async function loadStaticLibrary(cameras) {
   let records;
   try { records = await demoLibrary(); }
   catch { toast('Saved shelves could not be loaded in this browser', true); return; }
@@ -42,7 +42,7 @@ async function loadDemoLibrary(cameras) {
 }
 
 function storeZoneGeometry(cam, scenario, zones) {
-  if (!state.config.demo) return api('/api/zones', { camera: cam.id, scenario: scenario?.id, zones });
+  if (!STATIC) return api('/api/zones', { camera: cam.id, scenario: scenario?.id, zones });
   return demoLibrary({ key: `zones/${cam.id}/${scenario?.id || 'baseline'}`, type: 'zones', created: Date.now(),
     camera: cam.id, scenario: scenario?.id, value: zones }).then(() => ({ zones }));
 }
@@ -136,7 +136,7 @@ const imagePayload = image => image?.url.split(',')[1];
 
 async function addShelfCamera(name, baseline, later) {
   if (!name) throw new Error('Enter a shelf name');
-  if (!state.config.demo) return api('/api/cameras', { name, baseline: imagePayload(baseline), later: imagePayload(later) });
+  if (!STATIC) return api('/api/cameras', { name, baseline: imagePayload(baseline), later: imagePayload(later) });
   const id = `shelf-${crypto.randomUUID()}`;
   const camera = { id, name, baseline, zones: [{ zone_id: 'Z01', polygon: [[.08, .08], [.92, .08], [.92, .92], [.08, .92]] }],
     scenarios: later ? [{ id: 'current', ...later }] : [] };
@@ -145,7 +145,7 @@ async function addShelfCamera(name, baseline, later) {
 }
 
 async function addShelfScenario(cam, image) {
-  if (!state.config.demo) return api('/api/scenarios', { camera: cam.id, image: imagePayload(image) });
+  if (!STATIC) return api('/api/scenarios', { camera: cam.id, image: imagePayload(image) });
   const scenario = { id: crypto.randomUUID(), ...image };
   await demoLibrary({ key: `scenario/${cam.id}/${scenario.id}`, type: 'scenario', created: Date.now(), camera: cam.id, value: scenario });
   return scenario;

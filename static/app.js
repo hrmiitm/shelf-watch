@@ -87,68 +87,69 @@ function toggleTheme() {
   applyTheme(t); savePrefs({ theme: t });
 }
 
-// ---------------------------------------------------------------- page 1: the story, on real photos
-// The shelf in steps 2 and 3 is one photo (960 x 719); zones in its pixels. Photos: static/demo/CREDITS.md (CC0).
-const DEMO = {
-  w: 960, h: 719,
-  zones: [[15, 130, 235, 326], [240, 130, 500, 326], [505, 140, 760, 326], [765, 176, 915, 326],
-    [10, 360, 285, 606], [288, 360, 552, 606], [555, 352, 918, 606]],
-  foreign: { zone: 6, box: [666, 480, 733, 603] },
-  feeds: ['feed-1.jpg', 'feed-2.jpg', 'feed-3.jpg', 'feed-4.jpg'], pick: 1,
-};
-const zid = i => `Z${String(i + 1).padStart(2, '0')}`;
-const demoImage = file => `static/demo/${file}`;
+// ---------------------------------------------------------------- page 1: the story, on the app's own cameras
+// Step 1 shows the demo-set cameras. Steps 2 and 3 use one of them: its real zones, a later frame and a saved model
+// result for that frame (the Analyze button here replays it; no model is called). Nothing on this page is made up.
+function storyPick() {
+  const cams = state.cameras.slice(0, DEMO_CAMERAS);
+  const vlm = state.config.models.filter(m => m.engine === 'vlm').map(m => m.key);
+  const order = [...new Set([...PREFERRED.filter(k => vlm.includes(k)), ...vlm])];   // models that mark the item
+  for (const cam of cams) for (const s of cam.scenarios) {
+    const run = selectedRun(keyOf(cam.id, s.id));
+    if (!run || run.image_changed) continue;
+    for (const k of order) {
+      const m = run.models.find(x => x.key === k && x.status === 'done' && x.flagged.length === 1);
+      const box = m?.zones.find(z => z.foreign_item && z.box)?.box;
+      if (box) return { cam, s, run, model: m, zone: m.flagged[0], box };
+    }
+  }
+  const cam = cams.find(c => c.scenarios.length) || cams[0];
+  if (!cam) return null;
+  const s = cam.scenarios[0] || null, run = s ? selectedRun(keyOf(cam.id, s.id)) : null;
+  return { cam, s, run: run?.image_changed ? null : run };
+}
 
-function svgTag(x, y, text, kind, fs = 26) {
+function svgTag(x, y, text, kind, fs) {
   const h = fs * 1.45, w = fs * (text.length * .62 + 1);
   return sv('g', { class: `stag ${kind}` }, sv('rect', { x, y, width: w, height: h, rx: fs * .22 }),
     svText({ x: x + w / 2, y: y + h * .7, 'font-size': fs, 'text-anchor': 'middle' }, text));
 }
 
-function storyFeeds() {
-  return el('div', { class: 'feeds', role: 'img', 'aria-label': 'Four store camera feeds, camera 2 picked' },
-    DEMO.feeds.map((f, i) => el('div', { class: 'feed' + (i === DEMO.pick ? ' sel' : '') },
-      el('img', { src: demoImage(f), alt: '', loading: 'lazy' }),
-      el('span', { class: 'feed-id mono' }, `Cam ${String(i + 1).padStart(2, '0')}`),
-      el('span', { class: 'feed-rec mono' }, el('i'), 'Rec'),
-      el('span', { class: 'feed-time mono' }, `09:00:${String(12 + i * 7).padStart(2, '0')}`),
-      i === DEMO.pick ? el('span', { class: 'feed-pick' }, icon('check', 14)) : null)));
-}
-
-function storyZones() {
-  const svg = sv('svg', { viewBox: `0 0 ${DEMO.w} ${DEMO.h}`, 'aria-hidden': 'true' });
-  DEMO.zones.forEach(([x0, y0, x1, y1], i) => {
-    const drawing = i === DEMO.zones.length - 1;
-    const w = (x1 - x0) * (drawing ? .7 : 1), h = (y1 - y0) * (drawing ? .74 : 1);
-    svg.append(sv('rect', { class: drawing ? 'szone draft' : 'szone', x: x0, y: y0, width: w, height: h, rx: 4 }),
-      svgTag(x0 + 8, y0 + 8, zid(i), drawing ? 'draft' : 'plain'));
-    if (drawing) {
-      for (const [hx, hy] of [[x0, y0], [x0 + w, y0], [x0, y0 + h], [x0 + w, y0 + h]]) {
-        svg.append(sv('rect', { class: 'handle', x: hx - 7, y: hy - 7, width: 14, height: 14, rx: 2 }));
-      }
-      const cx = x0 + w + 22, cy = y0 + h + 22;
-      svg.append(sv('path', { class: 'cross', d: `M${cx - 18} ${cy}h36M${cx} ${cy - 18}v36` }));
+// zones drawn on a frame in its own pixels; --k scales strokes tuned on a 960 px wide frame
+function storySvg(img, zones, { draft = -1, faint = false, hot = null, box = null, scanX = -1 } = {}) {
+  const { w, h } = img, k = w / 960, fs = 26 * k;
+  const svg = sv('svg', { viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true', style: `--k:${k}` });
+  zones.forEach((z, i) => {
+    let pts = z.polygon.map(([x, y]) => [x * w, y * h]);
+    const x0 = Math.min(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1]));
+    if (i === draft) pts = pts.map(([x, y]) => [x0 + (x - x0) * .7, y0 + (y - y0) * .74]);   // still being drawn
+    const cls = z.zone_id === hot ? 'szone hot' : i === draft ? 'szone draft' : faint ? 'szone faint' : 'szone';
+    svg.append(sv('polygon', { class: cls, points: pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') }));
+    const label = z.zone_id === hot ? `${z.zone_id} · foreign item` : z.zone_id;
+    const tag = svgTag(x0 + 8 * k, y0 + 8 * k, label, z.zone_id === hot ? 'flag' : i === draft ? 'draft' : 'plain', fs);
+    svg.append(faint && z.zone_id !== hot ? sv('g', { opacity: .7 }, tag) : tag);
+    if (i === draft) {
+      for (const [hx, hy] of pts) svg.append(sv('rect', { class: 'handle', x: hx - 7 * k, y: hy - 7 * k, width: 14 * k, height: 14 * k, rx: 2 * k }));
+      const [cx, cy] = pts[2].map(v => v + 22 * k);
+      svg.append(sv('path', { class: 'cross', d: `M${cx - 18 * k} ${cy}h${36 * k}M${cx} ${cy - 18 * k}v${36 * k}` }));
     }
   });
-  return el('div', { class: 'photo' }, el('img', { src: demoImage('shelf.jpg'), alt: 'The picked camera\'s shelf with zones Z01 to Z07 being drawn', loading: 'lazy' }), svg);
-}
-
-function storyCheckSvg(phase, scanX = -1) {          // phase: idle | scan | done
-  const svg = sv('svg', { viewBox: `0 0 ${DEMO.w} ${DEMO.h}`, 'aria-hidden': 'true' });
-  DEMO.zones.forEach(([x0, y0, x1, y1], i) => {
-    const hot = phase === 'done' && i === DEMO.foreign.zone;
-    svg.append(sv('rect', { class: hot ? 'szone hot' : 'szone faint', x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 4 }));
-    svg.append(hot ? svgTag(x0 + 8, y0 + 8, `${zid(i)} · foreign item`, 'flag') : sv('g', { opacity: .7 }, svgTag(x0 + 8, y0 + 8, zid(i), 'plain')));
-  });
-  if (phase === 'done') {
-    const [bx0, by0, bx1, by1] = DEMO.foreign.box;
-    svg.append(sv('rect', { class: 'sbox', x: bx0, y: by0, width: bx1 - bx0, height: by1 - by0, rx: 4 }));
-  }
-  if (phase === 'scan' && scanX >= 0) {
-    svg.append(sv('rect', { class: 'scan-band', x: Math.max(0, scanX - 110), y: 0, width: Math.min(110, scanX), height: DEMO.h }),
-      sv('rect', { class: 'scan-line', x: scanX - 3, y: 0, width: 6, height: DEMO.h }));
+  if (box) svg.append(sv('rect', { class: 'sbox', x: box[0], y: box[1], width: box[2] - box[0], height: box[3] - box[1], rx: 4 * k }));
+  if (scanX >= 0) {
+    const band = 110 * k;
+    svg.append(sv('rect', { class: 'scan-band', x: Math.max(0, scanX - band), y: 0, width: Math.min(band, scanX), height: h }),
+      sv('rect', { class: 'scan-line', x: scanX - 3 * k, y: 0, width: 6 * k, height: h }));
   }
   return svg;
+}
+
+function storyFeeds(pick) {
+  const cams = state.cameras.slice(0, DEMO_CAMERAS);
+  return el('div', { class: 'feeds', role: 'img', 'aria-label': `The demo cameras, ${pick.name} picked` },
+    cams.map(cam => el('div', { class: 'feed' + (cam === pick ? ' sel' : '') },
+      el('img', { src: cam.thumbnail || cam.baseline.url, alt: '', loading: 'lazy' }),
+      el('span', { class: 'feed-id mono' }, cam.name),
+      cam === pick ? el('span', { class: 'feed-pick' }, icon('check', 14)) : null)));
 }
 
 function renderOverview() {
@@ -159,39 +160,63 @@ function renderOverview() {
   $('#workflow-steps').replaceChildren(...workflow.map(([symbol, label], i) => el('li', {},
     icon(symbol), el('span', {}, label), i < workflow.length - 1 ? icon('chevron') : null)));
 
-  const later = el('div', { class: 'photo' }, el('img', { src: demoImage('shelf-later.jpg'), alt: 'The same shelf, hours later', loading: 'lazy' }), storyCheckSvg('idle'));
-  const result = el('span', { class: 'demo-result', 'aria-live': 'polite' });
-  const btn = el('button', { class: 'btn btn-sm', onclick: runDemo }, icon('scan'), el('span', {}, 'Analyze'));
-  let busy = false;
-  function runDemo() {                               // a local animation: no model is called
-    if (busy) return;
-    busy = true; btn.disabled = true; result.className = 'demo-result'; result.textContent = 'Checking 7 zones';
-    const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1200;
-    const frame = now => {
-      const p = Math.min(1, (now - t0) / dur);
-      later.querySelector('svg').replaceWith(storyCheckSvg(p < 1 ? 'scan' : 'done', p * DEMO.w));
-      if (p < 1) return requestAnimationFrame(frame);
-      busy = false; btn.disabled = false;
-      btn.replaceChildren(icon('replay'), el('span', {}, 'Replay'));
-      result.className = 'demo-result alert';
-      result.replaceChildren(el('span', { class: 'dot flag' }), 'Z07 · foreign item');
-    };
-    requestAnimationFrame(frame);
-  }
+  const pick = storyPick();
+  if (!pick) { $('#story').replaceChildren(el('p', { class: 'muted' }, 'Add a shelf in the console to get started')); return; }
+  const { cam, s, run } = pick;
+  const zones = run?.zones || cam.original_zones || cam.zones;
+  const aspect = `aspect-ratio:${cam.baseline.w} / ${cam.baseline.h}`;
+  const photo = (img, svg, alt) => el('div', { class: 'photo' }, el('img', { src: img.url, alt, loading: 'lazy' }), svg);
   const step = (n, title, art, body) => el('li', { class: 'story-step' },
-    el('div', { class: 'story-art' }, art),
+    el('div', { class: 'story-art', style: aspect }, art),
     el('div', { class: 'story-cap' }, el('span', { class: 'story-n mono' }, n), el('div', {}, el('h3', {}, title), body)));
+
+  let check;
+  if (s) {
+    const later = photo(s, storySvg(s, zones, { faint: true }), `${cam.name}, a later frame`);
+    const result = el('span', { class: 'demo-result', 'aria-live': 'polite' });
+    const btn = el('button', { class: 'btn btn-sm', onclick: replay, disabled: !run }, icon('scan'), el('span', {}, 'Analyze'));
+    const source = run ? (pick.model ? `${pick.model.label}'s saved result for this frame` : 'The saved result for this frame')
+      : 'No saved result for this frame yet';
+    let busy = false;
+    function replay() {                              // replays the saved result: no model is called
+      if (busy || !run) return;
+      busy = true; btn.disabled = true; result.className = 'demo-result'; result.textContent = `Checking ${plural(zones.length, 'zone')}`;
+      const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1200;
+      const frame = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        later.querySelector('svg').replaceWith(p < 1 ? storySvg(s, zones, { faint: true, scanX: p * s.w })
+          : storySvg(s, zones, { faint: true, hot: pick.zone, box: pick.box }));
+        if (p < 1) return requestAnimationFrame(frame);
+        busy = false; btn.disabled = false;
+        btn.replaceChildren(icon('replay'), el('span', {}, 'Replay'));
+        const flagged = pick.zone ? [pick.zone] : [...new Set(answeredModels(run).flatMap(m => m.flagged))];
+        result.className = 'demo-result' + (flagged.length ? ' alert' : '');
+        result.replaceChildren(flagged.length ? el('span', { class: 'dot flag' }) : glyph('ok', 'Clear'),
+          flagged.length ? `${listText(flagged)} · foreign item` : 'Nothing found');
+      };
+      requestAnimationFrame(frame);
+    }
+    const open = el('button', { class: 'link story-open', onclick: () => {
+      savePrefs({ camera: cam.id, view: { ...(state.prefs.view || {}), [cam.id]: s.id } });
+      renderSidebar(); renderMain(); goto('console');
+    } }, `${cam.name} · Scenario ${cam.scenarios.indexOf(s) + 1}`);
+    check = step('3', 'Check the shelf', later, [el('div', { class: 'demo-row' }, btn, result), el('p', { class: 'story-source' }, source, ' · ', open)]);
+  } else {
+    check = step('3', 'Check the shelf', photo(cam.baseline, storySvg(cam.baseline, zones, { faint: true }), cam.name),
+      el('p', {}, 'Add a later photo of this shelf in the console'));
+  }
 
   $('#story').replaceChildren(
     el('ol', { class: 'story-steps' },
-      step('1', 'Pick a camera', storyFeeds(), el('p', {}, 'Save a photo of a correctly stocked shelf')),
-      step('2', 'Draw zones', storyZones(), el('p', {}, 'Outline each product area once')),
+      step('1', 'Pick a camera', storyFeeds(cam), el('p', {}, 'Save a photo of a correctly stocked shelf')),
+      step('2', 'Draw zones', photo(cam.baseline, storySvg(cam.baseline, zones, { draft: zones.length - 1 }), `${cam.name} with its zones`),
+        el('p', {}, 'Outline each product area once')),
       el('li', { class: 'story-gap', 'aria-hidden': 'true' }, icon('clock', 14)),
-      step('3', 'Check the shelf', later, el('div', { class: 'demo-row' }, btn, result))),
+      check),
     el('div', { class: 'rail', 'aria-label': 'Timeline' },
-      el('div', { class: 'rail-seg setup' }, el('span', { class: 'rail-dot' }), el('span', { class: 'mono' }, '09:00'), el('span', {}, 'Setup')),
+      el('div', { class: 'rail-seg setup' }, el('span', { class: 'rail-dot' }), el('span', {}, 'Setup')),
       el('div', { class: 'rail-seg later' }, icon('clock', 14), el('span', {}, 'Later')),
-      el('div', { class: 'rail-seg check' }, el('span', { class: 'rail-dot' }), el('span', { class: 'mono' }, '14:30'), el('span', {}, 'Check'))));
+      el('div', { class: 'rail-seg check' }, el('span', { class: 'rail-dot' }), el('span', {}, 'Check'))));
 }
 
 // ---------------------------------------------------------------- state
@@ -206,7 +231,8 @@ const keyOf = (cam, scen) => `${cam}/${scen}`;
 const camById = id => state.cameras.find(c => c.id === id);
 const currentCam = () => camById(state.prefs.camera) || state.cameras[0];
 const modelLabel = key => state.config.models.find(x => x.key === key)?.label || key;
-const live = () => !state.config.demo && !state.config.dry_run;
+const STATIC = document.documentElement.dataset.appMode === 'static';   // set by `python -m webapp static`
+const live = () => !STATIC && !state.config.dry_run;
 const scenarioZones = (cam, s) => s?.zones || cam.zones;
 // models shown (and run): chosen in the model menu; Jev and Gemini by default
 function shownKeys() {
@@ -224,7 +250,7 @@ const showZones = () => state.prefs.show_zones !== false;
 function selectedRun(key) {
   const list = state.history[key] || [];
   const selected = state.prefs.runs?.[key];
-  return selected === '' ? null : list.find(a => a.id === selected) || list[0] || null;
+  return selected === '' ? null : list.find(a => a.id === selected) || list.find(a => !a.image_changed) || list[0] || null;
 }
 function currentScenario(cam) {
   const v = state.prefs.view?.[cam.id];
@@ -236,8 +262,8 @@ function currentScenario(cam) {
 let prefSync = Promise.resolve();
 function savePrefs(patch) {
   Object.assign(state.prefs, patch);
-  if (state.config.demo) {
-    localStorage.setItem('shelfwatch-demo-prefs', JSON.stringify(state.prefs));
+  if (STATIC) {                                        // the static site keeps choices in this browser
+    localStorage.setItem('shelfwatch-static-prefs', JSON.stringify(state.prefs));
     return Promise.resolve();
   }
   prefSync = prefSync.then(() => api('/api/prefs', patch)).catch(e => toast(`Could not save preferences: ${e.message}`, true));
@@ -280,7 +306,6 @@ function camStatus(cam) {
 }
 function renderSidebar() {
   const list = $('#cameras'), cur = currentCam(), rest = state.cameras.length - DEMO_CAMERAS;
-  if (state.config.demo) $('.sidebar-head p').textContent = `${state.cameras.length} ${state.cameras.length === 1 ? 'shelf' : 'shelves'} · drag to reorder`;
   // the open camera always stays visible, even when it sits in the hidden part
   const open = !!state.prefs.cameras_open;
   const items = state.cameras.map((cam, i) => {
@@ -507,15 +532,12 @@ function resultsBar(cam, s, name, key, run) {
   const mk = selModel(), m = run?.models.find(x => x.key === mk);
 
   let history;
-  if (state.config.demo && runs.length && !s.zones && run) {
-    history = el('span', { class: 'sub' }, 'Example results');
-  } else if (runs.length > 1 || (runs.length && (s.zones || !run))) {
+  if (runs.length > 1 || (runs.length && (s.zones || !run))) {
     history = el('select', { class: 'runs', 'aria-label': 'Run history',
       onchange: e => { savePrefs({ runs: { ...(state.prefs.runs || {}), [key]: e.target.value } }); state.focus = state.pinned = null; renderMain(); renderSidebar(); } },
       el('option', { value: '', selected: !run }, 'Current zones'),
       runs.map((a, i) => el('option', { value: a.id, selected: run && a.id === run.id },
-        state.config.demo ? 'Example results' :
-          `Run ${runs.length - i} · ${when(a.created)}${a.zone_id ? ` · ${a.zone_id} only` : ''}${a.image_changed ? ' · older image' : ''}`)));
+        `Run ${runs.length - i} · ${when(a.created)}${a.zone_id ? ` · ${a.zone_id} only` : ''}${a.image_changed ? ' · older image' : ''}`)));
   } else {
     history = el('span', { class: 'sub mono' }, run ? when(run.created) : 'Not analysed yet');
   }
@@ -531,7 +553,7 @@ function resultsBar(cam, s, name, key, run) {
   const bar = el('section', { class: 'results', 'aria-label': 'Results' }, top);
   if (!run) {
     if (live()) bar.append(el('p', { class: 'rb-empty muted' }, `Ready to check with ${listText(shownModels().map(x => x.label))}`));
-    else if (state.config.demo) bar.append(el('p', { class: 'rb-empty muted' }, 'Compare the photos and review the saved zones'));
+    else if (STATIC) bar.append(el('p', { class: 'rb-empty muted' }, 'No saved result for this frame. Run the live app to analyze it.'));
     return bar;
   }
   const missing = shownKeys().filter(k => !run.models.some(x => x.key === k));
@@ -540,7 +562,7 @@ function resultsBar(cam, s, name, key, run) {
     bar.append(el('p', { class: 'rb-note muted' }, 'This result shows the zone boundaries used at the time of analysis.'));
   }
   if (missing.length) bar.append(el('p', { class: 'rb-note muted' }, `${listText(missing.map(modelLabel))} not in this result`));
-  if (!state.config.demo) bar.append(details(run, m));
+  bar.append(details(run, m));
   return bar;
 }
 
@@ -759,48 +781,27 @@ function goto(page) {
 }
 
 // ---------------------------------------------------------------- start
-async function demoData() {
-  const response = await fetch(demoImage('cameras.json'));
-  if (!response.ok) throw new Error('Could not load the demo cameras');
-  const publicCameras = await response.json();
-  const prefs = { cameras_open: true };
-  try { Object.assign(prefs, JSON.parse(localStorage.getItem('shelfwatch-demo-prefs') || '{}')); } catch { /* use defaults */ }
-  const models = [
-    { key: 'clef', label: 'Clef', engine: 'decision' }, { key: 'jev', label: 'Jev', engine: 'decision' },
-    { key: 'qwen', label: 'Qwen', engine: 'vlm' }, { key: 'gemini', label: 'Gemini', engine: 'vlm' },
-  ];
-  const history = [];
+// The static site reads the snapshot that `python -m webapp static` wrote from the live app's store.
+async function staticData() {
+  const read = async name => {
+    const r = await fetch(`snapshot/${name}.json`);
+    if (!r.ok) throw new Error(`Could not load the saved ${name}`);
+    return r.json();
+  };
+  const [config, cameras, prefs, history] = await Promise.all(['config', 'cameras', 'prefs', 'history'].map(read));
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem('shelfwatch-static-prefs') || '{}')); } catch { /* use the saved defaults */ }
+  await loadStaticLibrary(cameras);                     // shelves, photos and zone edits added in this browser
   const ordered = (items, ids = []) => {
     const rank = new Map(ids.map((id, i) => [id, i]));
     return items.sort((a, b) => (rank.get(a.id) ?? ids.length) - (rank.get(b.id) ?? ids.length));
   };
-  const cameras = publicCameras.map(({ id, name, w, h, baseline, thumbnail, zones, scenarios }) => {
-    const frame = file => ({ url: demoImage(file), w, h });
-    const items = scenarios.map(({ image, flag }, i) => {
-      const scenarioId = `example-${i + 1}`;
-      history.push({ id: `${id}-${scenarioId}`, camera: id, scenario: scenarioId, status: 'done', zones,
-        models: models.map(m => ({ ...m, status: 'done', alert: Boolean(flag), flagged: flag ? [flag.zone_id] : [],
-          zones: zones.map(z => {
-            const foreign = z.zone_id === flag?.zone_id;
-            return { zone_id: z.zone_id, foreign_item: foreign,
-              box: foreign && m.engine === 'vlm' ? flag.box : null,
-              reason: foreign ? flag.reason : null };
-          }),
-        })),
-      });
-      return { id: scenarioId, ...frame(image) };
-    });
-    return { id, name, zones, baseline: frame(baseline), thumbnail: demoImage(thumbnail),
-      scenarios: items };
-  });
-  await loadDemoLibrary(cameras);
   for (const cam of cameras) ordered(cam.scenarios, prefs.scenario_order?.[cam.id]);
-  return [{ models, demo: true }, ordered(cameras, prefs.camera_order), prefs, history];
+  return [config, ordered(cameras, prefs.camera_order), prefs, history];
 }
 
 async function start() {
-  const [config, cameras, prefs, history] = document.documentElement.dataset.appMode === 'demo'
-    ? await demoData() : await Promise.all([api('/api/config'), api('/api/cameras'), api('/api/prefs'), api('/api/history')]);
+  const [config, cameras, prefs, history] = STATIC
+    ? await staticData() : await Promise.all([api('/api/config'), api('/api/cameras'), api('/api/prefs'), api('/api/history')]);
   Object.assign(state, { config, cameras, prefs });
   for (const a of history) if (!a.settings?.dry_run) (state.history[keyOf(a.camera, a.scenario)] ||= []).push(a);
 
@@ -810,6 +811,9 @@ async function start() {
 
   renderOverview();
   $('#live-status').hidden = !live();
+  const saved = $('#saved-status');
+  saved.hidden = !STATIC;
+  if (STATIC) saved.lastChild.textContent = `Saved results · ${new Date(config.exported).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
   renderSidebar(); renderMain();
   addEventListener('resize', () => { clearTimeout(start.rz); start.rz = setTimeout(refreshOverlays, 150); });
 

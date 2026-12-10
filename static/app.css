@@ -175,7 +175,7 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 
 .story { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 12px; }
 .story-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr 32px 1fr; gap: 16px; }
-.story-art { border-radius: 10px; overflow: hidden; line-height: 0; aspect-ratio: 960 / 719; background: #111; }
+.story-art { border-radius: 10px; overflow: hidden; line-height: 0; aspect-ratio: 4 / 3; background: #111; }  /* set per camera */
 .story-cap { display: grid; grid-template-columns: 24px 1fr; gap: 8px; margin-top: 12px; align-items: start; }
 .story-n {
   width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 0.857rem;
@@ -197,9 +197,6 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 .feed.sel::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px #8fb0ff; }
 .feed > span { position: absolute; line-height: 14px; font-size: 0.714rem; color: #fff; }
 .feed-id { left: 6px; top: 6px; padding: 1px 4px; border-radius: 3px; background: rgba(0, 0, 0, .6); }
-.feed-rec { right: 6px; top: 6px; display: inline-flex; align-items: center; gap: 4px; opacity: .85; }
-.feed-rec i { width: 6px; height: 6px; border-radius: 50%; background: #ff5a4f; }
-.feed-time { left: 6px; bottom: 6px; opacity: .8; }
 .feed-pick {
   right: 6px; bottom: 6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
   background: #2b59c3; color: #fff;
@@ -207,15 +204,16 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 
 /* steps 2 and 3: the shelf photo with zones */
 .photo { position: relative; width: 100%; height: 100%; }
-.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo img { width: 100%; height: 100%; object-fit: fill; display: block; }  /* the box has the frame's aspect */
 .photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.photo .szone { fill: none; stroke: rgba(255, 255, 255, .95); stroke-width: 3.5; stroke-dasharray: 14 9; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
+.photo svg { --k: 1; }
+.photo .szone { fill: none; stroke: rgba(255, 255, 255, .95); stroke-width: calc(3.5px * var(--k)); stroke-dasharray: calc(14px * var(--k)) calc(9px * var(--k)); filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
 .photo .szone.faint { stroke: rgba(255, 255, 255, .6); }
 .photo .szone.draft { stroke: #8fb0ff; stroke-dasharray: none; }
-.photo .szone.hot { fill: rgba(229, 72, 77, .2); stroke: #ff5a4f; stroke-width: 6; stroke-dasharray: none; }
-.photo .sbox { fill: none; stroke: #fff; stroke-width: 4.5; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .9)); }
-.photo .handle { fill: #fff; stroke: #2b59c3; stroke-width: 3; }
-.photo .cross { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
+.photo .szone.hot { fill: rgba(229, 72, 77, .2); stroke: #ff5a4f; stroke-width: calc(6px * var(--k)); stroke-dasharray: none; }
+.photo .sbox { fill: none; stroke: #fff; stroke-width: calc(4.5px * var(--k)); filter: drop-shadow(0 0 3px rgba(0, 0, 0, .9)); }
+.photo .handle { fill: #fff; stroke: #2b59c3; stroke-width: calc(3px * var(--k)); }
+.photo .cross { stroke: #fff; stroke-width: calc(3px * var(--k)); filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
 .photo .scan-band { fill: rgba(143, 176, 255, .16); }
 .photo .scan-line { fill: #8fb0ff; }
 .stag rect { fill: rgba(17, 17, 19, .84); }
@@ -250,6 +248,10 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 .topbar { grid-column: 1 / 3; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: var(--card); border-bottom: 1px solid var(--line); }
 .live-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.857rem; color: var(--text-2); }
 .live-status span { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.saved-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.857rem; color: var(--text-2); }
+.saved-status span { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.story-source { margin-top: 4px; font-size: 0.857rem; color: var(--muted); }
+.story-source .story-open { height: auto; padding: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* cameras: the demo set first, the rest behind "More cameras" */
 .sidebar { overflow: auto; background: var(--card); border-right: 1px solid var(--line); }
@@ -531,6 +533,8 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 .report-table th { font-weight: 500; }
 .report-table thead th { color: var(--muted); }
 .report-flag { color: var(--flag); }
+.report-row { cursor: pointer; }
+.report-row:hover th, .report-row:hover td, .report-row:focus-visible th, .report-row:focus-visible td { background: var(--raised); }
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px); opacity: 0; pointer-events: none;

@@ -1,9 +1,15 @@
 # Shelf Watch
 
-An interactive shelf-monitoring demo with 12 public camera views and 21 example scenarios. Compare a baseline shelf photo with a later frame, then double-click either image to zoom, pan, and inspect flagged zones.
+Read-only copy of the Shelf Watch console: 12 shelf cameras and 21 later frames, each checked zone by zone for items
+that do not belong there. Every verdict, reason and box on the site is a saved result from a real model run
+(Clef, Jev, Qwen3-VL and Gemini 3.8 Flash); nothing is staged or made up.
 
-The hosted walkthrough and console use illustrative results and [credited CC0 photos](static/demo/CREDITS.md). The [source branch](https://github.com/hrmiitm/shelf-watch/tree/source) contains the local server, engines, prompts, tests, and setup instructions.
+- [Open the site](https://hrmiitm.github.io/shelf-watch/). Page 1 walks through one camera; the console shows every
+  camera with its saved runs. Double-click a frame to zoom, pan and see zone boundaries.
+- [Original results](https://hrmiitm.github.io/shelf-watch/#original-results) lists the 30-case benchmark scores and
+  the latest saved run for every scenario.
+- Shelves, photos and zone edits a visitor adds stay in that browser. The site cannot call models.
 
-Use [Original results](https://hrmiitm.github.io/shelf-watch/#original-results) to see the saved benchmark and showcase verdicts. Add a shelf or later photo to compare your own images. The public demo remembers imported photos, zones, and ordering in the current browser.
-
-To preview this repository locally, serve its root with any static web server. GitHub Pages publishes the root of `main`.
+This branch is generated; do not edit it by hand. The code, prompts, tests and setup are on the
+[source branch](https://github.com/hrmiitm/shelf-watch/tree/source). The site is rebuilt from the live app's saved data
+with `uv run python -m webapp static --out <checkout of main>` and pushed here; GitHub Pages serves the branch root.
