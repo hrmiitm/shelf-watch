@@ -887,13 +887,13 @@ function poll(cam, s, id) {
 }
 
 // ---------------------------------------------------------------- present mode
-// Full screen, one part of the page at a time: the opening, how it works, each saved check, the console and the
-// results. Arrow keys, Page Up/Down or Space move; Esc or Exit leaves. The page itself stays live and clickable.
+// Full screen, one part of the page at a time: the opening with how it works, each saved check, the console and
+// the results. Arrow keys, Page Up/Down or Space move; Esc or Exit leaves. The page itself stays live and clickable.
 const present = {
   on: false, i: 0,
   slides() {
     return [
-      ['The idea', $('#overview'), 'start'], ['How it works', $('.how'), 'center'],
+      ['The idea', $('#overview'), 'start'],
       ...[...document.querySelectorAll('#chapter-list .chapter')].map((c, n) => [`Saved check ${n + 1}`, c, 'center']),
       ['Console', $('#console'), 'start'], ['Original results', $('#original-results'), 'start'],
     ].filter(([, node]) => node);

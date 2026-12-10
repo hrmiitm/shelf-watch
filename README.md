@@ -105,7 +105,7 @@ uv run python -m http.server 8000 -d public      # or serve an already built pub
   how the agent works, then three saved checks picked by rule from the saved runs (more than half of the models give
   the vision model's answer: one zone flagged; several zones; none), each on a different camera. Each check replays its saved result whenever it
   scrolls into view (no model is called), and the round button steps through them to the console.
-- **Present** (top right of page 1) shows the whole page full screen as seven slides: the idea, how it works, the
+- **Present** (top right of page 1) shows the whole page full screen as six slides: the idea with how it works, the
   three saved checks, the console and Original results. Arrow keys, Page Up/Down or Space move; Esc exits.
 - The console lists one baseline per camera; the first four in the order are the demo set (Camera 02, 06, 04, 01
   by default), the rest sit behind **More cameras**, collapsed by default. Drag cameras and scenarios to reorder. The picked scenario is shown next to its baseline.

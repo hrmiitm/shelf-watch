@@ -254,7 +254,8 @@ section 5.
 
 - Page 1 is a top-down story: the problem, an alert preview built from saved verdicts, how it works, then three
   saved checks chosen by rule from saved runs (a majority gives the vision model's answer: one zone, several, none),
-  replayed on scroll. **Present** (top right) shows the page full screen as seven slides; Esc exits.
+  replayed on scroll. **Present** (top right) shows the page full screen as six slides; Esc exits. The opening and
+  the three steps share the first screen.
   It never calls a model and never shows the labelled benchmark. The console compares each selected scenario with its
   baseline side by side, with zones. Original results plots frames right against cost per frame for each model
   (cost relative to the cheapest model, log axis by default, linear on request) above the model table.

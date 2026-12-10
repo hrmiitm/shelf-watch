@@ -164,8 +164,10 @@ button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:fo
 
 .hero {
   display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; align-items: center;
-  min-height: calc(100svh - 80px); padding: 24px 0 32px;
+  flex: 1; padding: 24px 0 32px;
 }
+/* the opening and the three steps share the first screen */
+.first-screen { display: flex; flex-direction: column; min-height: calc(100svh - 60px); }
 .hero h1 { font-size: 2.86rem; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; max-width: 15ch; }
 .hero-text p { margin-top: 16px; font-size: 1.14rem; line-height: 1.5; color: var(--text-2); max-width: 50ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -593,7 +595,8 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
   .details[open] > table { grid-row: auto; }
 }
 @media (max-width: 900px) {
-  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 40px; padding-top: 32px; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 32px; }
+  .first-screen { min-height: 0; }
   .hero h1 { font-size: 2.29rem; }
   .how-steps { grid-template-columns: minmax(0, 1fr); }
   .chapter { padding: 32px 0; }
@@ -635,6 +638,11 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 .present-where { min-width: 176px; text-align: center; font-size: 0.857rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .present-bar kbd { font: 0.75rem var(--mono); color: var(--muted); margin-left: 4px; }
 .presenting .step-down, .presenting .present-btn { display: none; }
+.presenting .first-screen { min-height: calc(100svh - 136px); }  /* keep the steps clear of the present bar */
+@media (max-height: 860px) {
+  .presenting .hero { padding: 0 0 12px; }
+  .presenting .phone-wrap figcaption { display: none; }
+}
 
 /* cost estimate on Original results: controls above the table, two estimate columns at its end */
 .estimate { margin: 8px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }

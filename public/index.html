@@ -6,7 +6,7 @@
 <title>Shelf Watch</title>
 <link rel="icon" href="static/favicon.svg?v=d65c28bf1e10" type="image/svg+xml">
 <script>document.documentElement.dataset.theme = localStorage.getItem('shelfwatch-theme') || 'system';</script>
-<link rel="stylesheet" href="static/app.css?v=9d77f892ea98">
+<link rel="stylesheet" href="static/app.css?v=ee59b4b8431b">
 </head>
 <body>
 
@@ -22,6 +22,7 @@
     <button class="icon-btn theme-btn" aria-label="Switch light or dark mode"></button>
   </header>
 
+  <div class="first-screen">
   <div class="hero">
     <div class="hero-text">
       <h1>Know when an item lands in the wrong shelf zone</h1>
@@ -38,6 +39,7 @@
   <section class="how" aria-label="How the agent works">
     <ol class="how-steps" id="how-steps" role="list"></ol>
   </section>
+  </div>
 
   <section class="chapters" id="chapters" aria-label="Three saved checks">
     <div id="chapter-list"></div>
@@ -103,6 +105,6 @@
 <script src="static/shelf-library.js?v=488c05f0587b"></script>
 <script src="static/run-report.js?v=634f93221f83"></script>
 <script src="static/image-viewer.js?v=3bbf97f802cc"></script>
-<script src="static/app.js?v=43fb87939f4a"></script>
+<script src="static/app.js?v=86c4358d9596"></script>
 </body>
 </html>
