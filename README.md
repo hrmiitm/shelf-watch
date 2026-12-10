@@ -118,6 +118,9 @@ uv run python -m http.server 8000 -d public      # or serve an already built pub
   amounts are shown. Both come from the cost study's runs on these cameras; accuracy is scored against
   `data/labels.json`. The labelled 30-case benchmark is not shown in the app; its results are in
   [Results](#results-real-runs-2026-12-10-all-via-llm-foundry--openrouter).
+- **Cost estimate.** Above that table, set the store's cameras and checks a day per camera (50 and 2 to start); two
+  estimate columns at the end of the table show each model's fees per day and per month (30 days), scaled from its
+  average billed cost per frame in the same runs. These are the only dollar amounts in the app.
 - **Reference check.** Where a scenario has a reference answer, the console shows it under the verdict and marks
   each shown model: right, false alarm (flagged a zone with no foreign item) or missed. A false alarm is also tagged
   on the model's finding. The sidebar, camera header and scenario thumbnails count the shown models' wrong answers

@@ -1,12 +1,13 @@
 'use strict';
 
 // "Original results": accuracy against the reference labels and cost per frame for each model, both from the same
-// real runs of the cost study on these cameras (live: /api/report, static: snapshot/report.json). Nothing here is
-// estimated.
-function reportTable(label, columns) {
+// real runs of the cost study on these cameras (live: /api/report, static: snapshot/report.json). The only estimate
+// is the cost calculator at the end, which scales those billed costs to a chosen number of cameras and checks.
+function reportTable(label, columns, groups = null) {
   const body = el('tbody');
-  const table = el('table', { 'aria-label': label },
-    el('thead', {}, el('tr', {}, columns.map(column => el('th', { scope: 'col' }, column)))), body);
+  const head = el('thead', {}, el('tr', {}, columns.map(column => el('th', { scope: 'col' }, column))));
+  if (groups) head.prepend(el('tr', { class: 'group-row' }, groups));
+  const table = el('table', { 'aria-label': label }, head, body);
   return { body, region: el('div', { class: 'report-table', tabindex: 0, 'aria-label': label }, table) };
 }
 
@@ -20,7 +21,7 @@ async function loadReport() {
 const percent = v => `${Math.round(v)}%`;
 
 // Frames right (y) against cost per frame relative to the cheapest model (x): one dot per model, named with its
-// score beside it, on a log (default) or linear cost axis. Dollar amounts stay off the page; the ratio is what matters.
+// score beside it, on a log (default) or linear cost axis. Dollars appear only in the cost calculator below.
 function tradeoffChart(points, log, base) {
   const W = 720, H = 320, L = 56, R = 150, T = 20, B = 52, pw = W - L - R, ph = H - T - B;
   const most = Math.max(...points.map(p => p.rel)), least = Math.min(...points.map(p => p.rel));
@@ -102,6 +103,70 @@ function tradeoffChart(points, log, base) {
   return wrap;
 }
 
+// "What it would cost": model fees for a store's own setup, worked out from each model's average billed cost per
+// check in the cost study (per_frame_usd). The visitor sets the number of cameras and checks a day; nothing is saved.
+const money = v => v >= 100 ? `$${Math.round(v).toLocaleString('en-US')}`
+  : v >= 0.01 ? `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'under $0.01';
+const count = n => n.toLocaleString('en-US');
+
+function stepper(label, unit, value, min, max, onChange) {
+  const input = el('input', { type: 'number', inputmode: 'numeric', min, max, step: 1, value, 'aria-label': label });
+  const set = v => {
+    const n = Math.min(max, Math.max(min, Math.round(Number(v) || min)));
+    input.value = n;
+    onChange(n);
+  };
+  input.addEventListener('input', () => { if (input.value !== '') onChange(Math.min(max, Math.max(min, Math.round(Number(input.value) || min)))); });
+  input.addEventListener('change', () => set(input.value));
+  const button = (name, delta) => el('button', { type: 'button', class: 'step-btn', 'aria-label': `${delta < 0 ? 'Fewer' : 'More'} ${unit}`,
+    onclick: () => set(Number(input.value) + delta) }, icon(name, 14));
+  return el('label', { class: 'estimate-field' }, el('span', { class: 'estimate-label' }, label),
+    el('span', { class: 'stepper' }, button('minus', -1), input, button('plus', 1)));
+}
+
+// The estimate shown in the results table: the visitor's cameras × checks a day, priced at each model's average
+// billed cost per frame. Returns the controls, the plain-language summary and the two cells per model.
+function costEstimate(priced, cost, acc, frames) {
+  const plan = { cameras: 50, checks: 2 };
+  const totals = el('p', { class: 'estimate-total' });
+  const said = el('p', { class: 'estimate-said' });
+  const group = el('th', { scope: 'colgroup', colspan: 2, class: 'est est-group' });
+  const cells = new Map(priced.map(m => [m.key, [el('td', { class: 'mono est' }), el('td', { class: 'mono est estimate-month' })]]));
+  const leader = priced.reduce((a, b) => (acc(b.key)?.correct ?? -1) > (acc(a.key)?.correct ?? -1) ? b : a);
+  const cheapest = priced[0];
+  const update = () => {
+    const daily = plan.cameras * plan.checks;
+    const day = m => cost(m.key).per_frame_usd * daily;
+    totals.replaceChildren(
+      el('b', { class: 'mono' }, count(daily)), ' checks a day · ', el('b', { class: 'mono' }, count(daily * 30)), ' a month');
+    group.textContent = `Estimate · ${count(plan.cameras)} ${plan.cameras === 1 ? 'camera' : 'cameras'} × ${plan.checks} a day`;
+    const name = m => acc(m.key) ? `${m.label} (${acc(m.key).correct} of ${frames} right)` : m.label;
+    const month = m => el('b', {}, money(day(m) * 30));
+    said.replaceChildren(...(leader === cheapest
+      ? [`${name(leader)} is both the most accurate and the cheapest here, at about `, month(leader), ' a month.']
+      : [`At that size, the cheapest model, ${name(cheapest)}, would cost about `, month(cheapest), ' a month, and the most accurate, ',
+        `${name(leader)}, about `, month(leader), ' a month.']));
+    for (const m of priced) {
+      const [d, mo] = cells.get(m.key);
+      d.textContent = money(day(m));
+      mo.textContent = money(day(m) * 30);
+    }
+  };
+  update();
+  const controls = el('div', { class: 'estimate' },
+    el('h3', {}, 'Estimate the cost for a store'),
+    el('p', { class: 'muted' }, 'Set how many cameras the store has and how often each one is checked. ' +
+      'One check is one photo sent to one model. The last two columns of the table follow these numbers.'),
+    el('div', { class: 'estimate-inputs' },
+      stepper('Cameras', 'cameras', plan.cameras, 1, 100000, n => { plan.cameras = n; update(); }),
+      el('span', { class: 'estimate-op', 'aria-hidden': 'true' }, '×'),
+      stepper('Checks a day, per camera', 'checks', plan.checks, 1, 288, n => { plan.checks = n; update(); }),
+      el('span', { class: 'estimate-op', 'aria-hidden': 'true' }, '='),
+      totals),
+    said);
+  return { controls, group, cells };
+}
+
 async function renderOriginalResults() {
   const content = $('#report-content');
   if (content.childNodes.length) return;
@@ -137,20 +202,29 @@ async function renderOriginalResults() {
     }
 
     const max = Math.max(...priced.map(m => cost(m.key).relative));
-    const table = reportTable('Accuracy and cost per frame', ['Model', 'Answer', 'Frames right', `Cost per frame, vs ${base}`]);
+    const est = priced.every(m => cost(m.key).per_frame_usd) ? costEstimate(priced, cost, acc, rc.frames) : null;
+    const table = reportTable('Accuracy, cost per frame and estimated cost',
+      ['Model', 'Answer', 'Frames right', `Cost per frame, vs ${base}`, ...(est ? ['Per day', 'Per month (30 days)'] : [])],
+      est && [el('td', { colspan: 4 }), est.group]);
+    if (est) { parts.push(est.controls); table.region.classList.add('with-est'); }
     table.body.replaceChildren(...priced.map(m => el('tr', {},
       el('th', { scope: 'row' }, m.label),
       el('td', { class: 'muted' }, m.engine === 'vlm' ? 'Marks the item with a box' : 'Yes or no per zone'),
       el('td', { class: 'mono' }, acc(m.key) ? `${acc(m.key).correct} of ${accuracy.frames} · ${percent(acc(m.key).pct)}` : '—'),
       el('td', {}, el('div', { class: 'cost-bar' }, el('span', { style: `width:${Math.max(1, cost(m.key).relative / max * 100)}%` }),
-        el('b', { class: 'mono' }, times(cost(m.key).relative)))))));
+        el('b', { class: 'mono' }, times(cost(m.key).relative)))),
+      ...(est ? est.cells.get(m.key) : []))));
     parts.push(table.region, el('p', { class: 'muted report-note' },
       `Billed cost of real runs on all ${rc.frames} saved scenarios of these cameras, with ${base} as 1×. ` +
       (!accuracy ? 'No reference labels are saved yet.'
         : 'A frame counts as right when the flagged zones match the reference label exactly. ' +
           (accuracy.reviewed === accuracy.frames ? 'Every label was checked by hand by the project owner.'
             : `The labels were made by eye from the images; ${accuracy.reviewed} of ${accuracy.frames} have been checked by the project owner so far` +
-              (accuracy.uncertain ? `, and ${accuracy.uncertain} unchecked ones are judgment calls.` : '.')))));
+              (accuracy.uncertain ? `, and ${accuracy.uncertain} unchecked ones are judgment calls.` : '.'))) +
+      (est ? ' The estimate covers model fees only: each model’s average billed cost per frame in these runs ' +
+        `(${new Date(rc.generated).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}), times the checks. ` +
+        'Cameras with more zones cost more per check, and prices can change. Cameras, servers and storage are not ' +
+        'included. Running two models on every photo costs the two added together.' : '')));
     content.replaceChildren(el('section', { class: 'report-card' }, parts));
   } catch (error) {
     content.replaceChildren(el('p', { class: 'warn-text', role: 'alert' }, error.message));
