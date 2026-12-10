@@ -446,13 +446,15 @@ function scenarioView(cam, s) {
   const run = selectedRun(key), ov = overlays(cam, s, run);
   const fig = (img, svg, label, sub, baseline) => {
     const alt = `${cam.name} ${label}`;
-    const expand = el('button', { class: 'icon-btn frame-expand', title: `Enlarge ${label}`, 'aria-label': `Enlarge ${label}`,
-      onclick: () => openImageViewer(cam, s, name, run, baseline) }, icon('expand'));
+    const open = () => openImageViewer(cam, s, name, run, baseline);
+    const expand = el('button', { class: 'icon-btn frame-expand', title: `Enlarge ${label} (or double-click the image)`,
+      'aria-label': `Enlarge ${label}`, onclick: open }, icon('expand'));
     const edit = !baseline && live() ? el('button', { class: 'link edit-zones', onclick: () => openImageViewer(cam, s, name, run, false, true) }, 'Edit zones') : null;
     return el('figure', { class: 'pane' },
       el('figcaption', {}, el('b', {}, label), el('span', { class: 'frame-time muted mono' }, sub),
         el('span', { class: 'grow' }), !baseline ? zonesSwitch() : null, edit, expand),
-      el('div', { class: 'figure' }, el('img', { src: img.url, alt, width: img.w, height: img.h }), svg));
+      el('div', { class: 'figure frame-preview' },
+        el('img', { src: img.url, alt, width: img.w, height: img.h, draggable: false, ondblclick: open }), svg));
   };
   const pair = el('section', { class: 'pair', 'aria-label': 'Baseline and scenario side by side' },
     fig(cam.baseline, ov.baseline, 'Baseline', 'Setup', true),
