@@ -79,18 +79,17 @@
   },
   {
    "id": "cost-2",
-   "text": "At the rates we measured, model processing would cost about seventy-five cents a month with Jev, or twenty-five dollars and fifty cents with Gemini."
+   "text": "At the rates we measured, Gemini would cost about twenty-five dollars and fifty cents a month for that.",
+   "seed": 17
   },
   {
    "id": "cost-3",
-   "text": "Gemini got more of our test frames right, and can draw a box around the item.",
-   "seed": 11
+   "text": "It got nineteen of our twenty-one test frames right, and draws a box around the item."
   },
   {
    "id": "cost-4",
-   "text": "We would estimate hosting, camera integration and alert delivery separately for your setup.",
-   "pause": 300,
-   "seed": 11
+   "text": "For your store, the cost will differ with the number of cameras, how often they are checked, and your setup.",
+   "pause": 300
   },
   {
    "id": "start-1",

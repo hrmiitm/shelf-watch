@@ -1,0 +1,12 @@
+{
+ "tours": [
+  {
+   "id": "client",
+   "label": "1 minute"
+  },
+  {
+   "id": "full",
+   "label": "3 minutes"
+  }
+ ]
+}

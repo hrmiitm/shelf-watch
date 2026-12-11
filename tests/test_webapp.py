@@ -258,6 +258,20 @@ def get(url):
         return r.status, r.headers["Content-Type"], r.read()
 
 
+def _listed(tour_dir, name, key):
+    """The entries of an optional tour list (avatars.json, voices.json), or none when the file is absent."""
+    return json.loads((tour_dir / name).read_text())[key] if (tour_dir / name).is_file() else {}
+
+
+def get_optional(url):
+    """The body of an optional file, or None when the server has none (404)."""
+    try:
+        return get(url)[2]
+    except urllib.error.HTTPError as e:
+        assert e.code == 404
+        return None
+
+
 def post(url, body):
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=5) as r:
@@ -268,14 +282,19 @@ def test_http_routes(server):
     status, ctype, body = get(server + "/")
     assert status == 200 and b"Shelf Watch" in body and ctype.startswith("text/html")
     assert get(server + "/static/app.js")[1].startswith(("text/javascript", "application/javascript"))
-    for tour in ("/static/tour/", *(f"/static/tour/{d}/" for d in ("quick", "client", "brief"))):  # every tour
+    offered = json.loads(get(server + "/static/tour/tours.json")[2])["tours"]  # the tours the menu offers
+    assert offered
+    for t in offered:
+        tour = "/static/tour/" if t["id"] == "full" else f"/static/tour/{t['id']}/"
         narration = json.loads(get(server + f"{tour}narration.json")[2])
         first = narration["cues"][0]["id"]
         assert get(server + f"{tour}audio/{first}.mp3")[1] == "audio/mpeg"
-        for voice in set(json.loads(get(server + f"{tour}voices.json")[2])["voices"]) - {"original"}:
-            assert get(server + f"{tour}voices/{voice}/audio/{first}.mp3")[1] == "audio/mpeg"  # cloned voices
-        for avatar in json.loads(get(server + f"{tour}avatars.json")[2])["avatars"]:
-            assert get(server + f"{tour}avatars/{avatar}/{first}.mp4")[1] == "video/mp4"  # presenters
+        body = get_optional(server + f"{tour}voices.json")  # cloned voices and presenters are optional
+        for voice in set(json.loads(body)["voices"] if body else []) - {"original"}:
+            assert get(server + f"{tour}voices/{voice}/audio/{first}.mp3")[1] == "audio/mpeg"
+        body = get_optional(server + f"{tour}avatars.json")
+        for avatar in json.loads(body)["avatars"] if body else []:
+            assert get(server + f"{tour}avatars/{avatar}/{first}.mp4")[1] == "video/mp4"
     cfg = json.loads(get(server + "/api/config")[2])
     assert [m["label"] for m in cfg["models"]] == ["Jev", "Qwen", "Gemini"]
     assert "relative_cost" in cfg  # null until the cost study has run
@@ -410,14 +429,15 @@ def test_static_site_is_a_copy_of_the_live_data(cfg, secrets, store, data, tmp_p
     assert read("config")["static"] and [m["key"] for m in read("config")["models"]] == ["jev", "qwen", "gemini"]
     assert 'data-app-mode="static"' in (out / "index.html").read_text()
     assert 'src="static/tour.js?v=' in (out / "index.html").read_text()
-    tours = [out / "static" / "tour", *(out / "static" / "tour" / d for d in ("quick", "client", "brief"))]
-    for tour_dir in tours:  # the tours play from the copy
+    root = out / "static" / "tour"
+    offered = json.loads((root / "tours.json").read_text())["tours"]
+    for tour_dir in [root if t["id"] == "full" else root / t["id"] for t in offered]:  # the tours play from the copy
         tour = json.loads((tour_dir / "clips.json").read_text())
         assert tour and all((tour_dir / "audio" / f"{cue}.mp3").is_file() for cue in tour)
-        for avatar, entry in json.loads((tour_dir / "avatars.json").read_text())["avatars"].items():
+        for avatar, entry in _listed(tour_dir, "avatars.json", "avatars").items():
             assert all((tour_dir / "avatars" / avatar / f"{cue}.mp4").is_file() for cue in entry["clips"])
             assert "idle" not in entry or (tour_dir / "avatars" / avatar / "idle.mp4").is_file()  # between lines
-        for voice in set(json.loads((tour_dir / "voices.json").read_text())["voices"]) - {"original"}:
+        for voice in set(_listed(tour_dir, "voices.json", "voices")) - {"original"}:
             clips = json.loads((tour_dir / "voices" / voice / "clips.json").read_text())  # every clip is copied too
             assert set(clips) == set(tour)
             assert all((tour_dir / "voices" / voice / "audio" / f"{c}.mp3").is_file() for c in clips)

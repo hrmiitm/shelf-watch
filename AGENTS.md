@@ -289,27 +289,35 @@ section 5.
 ## 11. Guided tours
 
 A self-running presentation of the page for any viewer. One header button, **Guided tour**, opens a small menu:
-which tour (Walkthrough: 1 minute, the default, or 3 minutes; Pitch: Client or Management; kept in the browser, or
-`?tour=quick|full|client|brief`), then **Play** (Maya
-voice-over, no presenter) or **Play with Aditi (AI)** (her cloned voice and lip-synced face). A "Play with" row is
-offered for every id that has both a presenter in `avatars.json` and a voice in `voices.json`; nothing else is
-chosen by the visitor (the user asked for one button with the settings folded away, not separate dropdowns). It
-only replays saved results: no model is called.
+pick a tour, then **Play**. It only replays saved results: no model is called.
 
-### The two tours
+**Published now (user's choice, 2026-12-11): two tours, Maya voice-over only, no cloned voice, no presenter.**
 
-- **1 minute** (`webapp/static/tour/quick/`), a data story for any audience: the problem, a vision model as the
-  solution on a real shelf (the zucchini under a magnifier), what Gemini answers (box, name, confidence), what Jev
-  answers (one probability per zone), the cost, then "That's all. Any questions?" (no thank-you, by the user's
-  choice). Voice at `"speed": 0.9`, slower so lip sync and expression can be seen.
+- **1 minute** = the client pitch (`webapp/static/tour/client/`, about 1.6 min; the user chose the label). The
+  user's presenter script (`c.md`, not committed) read aloud, with scenes from its screen notes (`CLIENT` in
+  `tour.js`). It talks about Gemini only (no Jev): its monthly cost for 50 cameras and 2 checks a day, then "for your
+  store the cost will differ with the cameras, how often they are checked and your setup".
 - **3 minutes** (`webapp/static/tour/`): the problem, the idea, how it works, three real checks (camouflage, two
   intruders, all clear), the console for technical viewers, which model to pick, and a close.
-- **Client pitch** (`tour/client/`, about 2 minutes) and **Management briefing** (`tour/brief/`, about 2 minutes):
-  the user's presenter scripts (`c.md`, not committed) read aloud, with scenes from their screen notes (scenes
-  `CLIENT` and `BRIEF` in `tour.js`). A few phrases were reworded because Maya could not say them cleanly: "aisle"
-  alone (heard as "eye", "island"), "billed" ("build"), "canned-goods" ("canned goat's"), "We'd estimate".
-- Every number spoken (99%, 78%, 19 of 21, 34×, $25.50, $0.75) is read from the saved runs on the page and checked
-  against them. If the shown runs change, check the scripts again; callouts read live values, words do not.
+
+`webapp/static/tour/tours.json` decides which tours the menu offers, in order, with their labels (and an optional
+`group` heading). To offer another tour, put its folder back and add a line; nothing else changes.
+
+**Made but not published** (kept in `~/Documents/Sep2026/work/shelf-watch-tour-extras/`):
+
+- `tour-2026-12-11-pitches/`: everything as it was before this cut: the old **1 minute** data story (`quick/`,
+  Maya at `"speed": 0.9`; problem, the zucchini, what Gemini and Jev answer, cost, "That's all. Any questions?"),
+  the **Management briefing** (`brief/`, about 2 min, scenes `BRIEF`), and Aditi Gupta's cloned voice and
+  lip-synced presenter for the 3-minute tour, `quick/` and `brief/`. Its client pitch has the older Jev wording.
+- `tour-2026-12-11/`: the 3-minute and old 1-minute tours with every presenter and voice (see below).
+- A cue map for each of these stays in `tour.js` (`QUICK`, `BRIEF`), so restoring is copying the folder back and
+  listing it in `tours.json`. When the menu finds `avatars.json`/`voices.json` in a tour, it adds "Play with
+  <name> (AI)" for each person with a face and a voice, and "Play in <name>'s voice (AI)" for a voice alone.
+
+Notes on the scripts: a few phrases were reworded because Maya could not say them cleanly: "aisle" alone (heard
+as "eye", "island"), "billed" ("build"), "canned-goods" ("canned goat's"), "We'd estimate", "test shelves"
+("shells"). Every number spoken (99%, 78%, 19 of 21, 34×, $25.50, $0.75) is read from the saved runs on the page and
+checked against them. If the shown runs change, check the scripts again; callouts read live values, words do not.
 
 ### Files (the same layout in `tour/`, `tour/quick/`, `tour/client/` and `tour/brief/`)
 
@@ -357,9 +365,10 @@ every listed clip exists and is exported.
 
 ### Decisions, and what not to do again
 
-- **Voices and faces only of people who agreed.** Published: Aditi Gupta only (face and voice), by the user's
-  choice. Also made, with consent, but not published: presenters Anand Subramanian and Vikram Nayak, voices Hritik,
-  Anand, Carlton and Vikram. Their rendered clips (both tours, as of 2026-12-11) are kept outside the repo in
+- **Voices and faces only of people who agreed.** Published now: none (Maya voice-over only). Made, with
+  consent: presenters Aditi Gupta, Anand Subramanian and Vikram Nayak; voices Aditi, Hritik, Anand, Carlton and
+  Vikram. Aditi's clips for the pitches are in `tour-2026-12-11-pitches/`; everyone's clips for the 3-minute and
+  old 1-minute tours (as of 2026-12-11) are kept outside the repo in
   `~/Documents/Sep2026/work/shelf-watch-tour-extras/tour-2026-12-11/`; to bring one back, copy its folder into
   `avatars/` or `voices/` and its entry into `avatars.json` or `voices.json`, in both tours, or render it again
   (references: hritik `mine.wav`, anand `anandvoice.wav`, carlton `carl.wav`, vikram `vikram.wav`; crop `full`).
@@ -379,9 +388,9 @@ every listed clip exists and is exported.
   and compare it with the text; Whisper itself hears Jev as "Jeff" and writes digits for spoken numbers, so judge
   those by ear. Re-roll with a cue `seed`, reword, use `speak` for names said better spelled otherwise ("Kwen"),
   and write numbers as words.
-- **Timing:** about 60 s, 2:56, and about 2 minutes for each pitch. Breaths between cues are 120 ms, 450 ms between parts and 1.2 s at the end, plus
-  any cue `pause`.
+- **Timing:** client pitch about 1:45, 3-minute tour 2:56 (old 1-minute about 60 s, briefing about 2:10). Breaths
+  between cues are 120 ms, 450 ms between parts and 1.2 s at the end, plus any cue `pause`.
 - **Testing in a browser:** start the tour with a real click. A scripted `click()` is not a user gesture, so the
   browser blocks the audio and the tour runs on its fallback clock. Watch for console errors and the run time.
-- About 26 MB of clips are committed and deployed with the site (each extra presenter adds about 13 MB, each extra
+- About 3 MB of voice-over is committed and deployed now (a presenter adds about 13 MB per tour pair, a cloned
   voice about 2.7 MB).

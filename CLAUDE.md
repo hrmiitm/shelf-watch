@@ -35,11 +35,12 @@ engines importable and UI-agnostic: `core.factory.build_engine` → `await engin
   app for now but stays in the CLI and the benchmark.
 - The model chooser reads `results/cost_study/summary.json`, from a fresh rerun of all four models on all 21
   scenarios (2026-12-10, $0.21, no cache replays): per frame Clef 2.65×, Qwen 2.54× and Gemini 33.93× Jev.
-- Shelf Watch has four narrated guided tours (walkthroughs of 1 minute, the default, and 3 minutes; a client pitch
-  and a management briefing), each with Maya's voice or Aditi's cloned voice and lip-synced face, all rendered
-  offline from local GPU services, not paid APIs. **Read AGENTS.md section 11 before changing a tour**: the order of
-  the rebuild steps, what was tried and rejected, and why. Use the faces and voices only of the people listed there,
-  who agreed.
+- Shelf Watch's **Guided tour** offers two tours, both narrated by Maya TTS only: **1 minute** (the client pitch)
+  and **3 minutes** (the walkthrough), listed in `webapp/static/tour/tours.json`. Cloned voices, lip-synced AI
+  presenters, an older 1-minute tour and a management briefing exist but are kept outside the repo. All are rendered
+  offline from local GPU services, not paid APIs. **Read AGENTS.md section 11 before changing a tour**: what is
+  published, where the rest is kept, the order of the rebuild steps, and what was tried and rejected. Use the faces
+  and voices only of the people listed there, who agreed.
 
 ## Hard rules
 

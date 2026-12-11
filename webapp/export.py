@@ -46,7 +46,7 @@ _TOUR = (
     "avatars.json",
     "avatars/*/*.mp4",
 )
-TOUR = _TOUR + tuple(f"{d}/{p}" for d in ("quick", "client", "brief") for p in _TOUR)
+TOUR = ("tours.json", *_TOUR, *(f"{d}/{p}" for d in ("quick", "client", "brief") for p in _TOUR))
 OWNED = ("index.html", ".nojekyll", "static", "snapshot")  # the only paths the export replaces in --out
 PREFS = (
     "camera_order",

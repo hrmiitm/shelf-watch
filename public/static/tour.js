@@ -857,9 +857,9 @@ const CLIENT = {
   },
   'cost-2': async c => {
     callout(null);
-    const months = qa('.report-table .estimate-month'), g = modelText('gemini'), j = modelText('jev');
-    spot(months, { pad: 8 }); pointTo(() => months().at(-1), [0.6, 0.6]);
-    callout({ eyebrow: perMonth(), title: `${j} ${monthOf(j)} · ${g} ${monthOf(g)}`, body: 'Model processing per month' });
+    const g = modelText('gemini'), cell = () => rowOf(g)?.querySelector('.estimate-month');
+    spot(cell, { pad: 8 }); pointTo(cell, [0.6, 0.6]);
+    callout({ eyebrow: perMonth(), title: `${g} ${monthOf(g)}`, body: 'Model processing per month' });
   },
   'cost-3': async c => {
     callout(null);
@@ -868,8 +868,8 @@ const CLIENT = {
     if (rightOf(g)) callout({ eyebrow: g, count: rightOf(g), title: 'test frames exactly right', body: 'And a box around the item', ok: true });
   },
   'cost-4': async c => {
-    spot(q('.report-table'), { pad: 10 });
-    callout({ eyebrow: 'Quoted for your setup', title: 'Hosting, cameras, alerts', body: 'Estimated separately' });
+    spot(q('.estimate-inputs'), { pad: 10 }); pointTo(q('.estimate-inputs input'), [0.5, 0.5]);
+    callout({ eyebrow: 'Your store', title: 'Your cost will differ', body: 'Cameras, checks a day, your setup' });
   },
   'start-1': async c => {
     callout(null); spot(null); c.start();
@@ -1260,9 +1260,26 @@ function stopTour() {
 // AI presenter. A presenter is offered only with their own cloned voice (avatars.json and voices.json share the id).
 const MENU = $('#tour-menu'), MENU_BTN = $('#tour');
 const PICK = { kind: 'quick', avatar: 'none', voice: 'original' };
-function tourChoice() { return { ...PICK, kind: TOURS[PICK.kind] ? PICK.kind : 'quick' }; }
+function tourChoice() { return { ...PICK, kind: TOURS[PICK.kind] ? PICK.kind : 'full' }; }
+// tours.json lists the tours offered, in order, each with its menu label and an optional group heading
+let OFFERED = [];
+async function loadOffered() {
+  try { OFFERED = (await (await fetch(`${TOUR_DIR}tours.json`, { cache: 'no-cache' })).json()).tours || []; }
+  catch { OFFERED = []; }
+  OFFERED = OFFERED.filter(t => TOURS[t.id]);
+  if (!OFFERED.length) OFFERED = [{ id: 'full', label: '3 minutes' }];
+  const groups = [];
+  for (const t of OFFERED) {
+    if (!groups.length || groups.at(-1).name !== (t.group || '')) groups.push({ name: t.group || '', tours: [] });
+    groups.at(-1).tours.push(t);
+  }
+  MENU?.querySelector('.tour-kinds')?.replaceChildren(...groups.flatMap(g => [
+    g.name && el('span', { class: 'tour-group' }, g.name),
+    el('div', { class: 'seg tour-len', role: 'group', 'aria-label': g.name || 'Tour' },
+      ...g.tours.map(t => el('button', { class: 'seg-btn', 'data-kind': t.id, 'aria-pressed': 'false' }, t.label)))].filter(Boolean)));
+}
 function pickKind(kind) {
-  PICK.kind = TOURS[kind] ? kind : 'quick';
+  PICK.kind = OFFERED.some(t => t.id === kind) ? kind : OFFERED[0]?.id || 'full';
   for (const b of MENU?.querySelectorAll('[data-kind]') || []) {
     const on = b.dataset.kind === PICK.kind;
     b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on));
@@ -1302,11 +1319,11 @@ MENU?.addEventListener('click', e => {
 });
 document.addEventListener('click', () => openMenu(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && MENU && !MENU.hidden) { openMenu(false); MENU_BTN?.focus(); } });
-{
+loadOffered().then(() => {
   let kind = new URLSearchParams(location.search).get('tour');
-  if (!TOURS[kind]) try { kind = localStorage.getItem('tour-kind'); } catch { /* private mode */ }
+  if (!OFFERED.some(t => t.id === kind)) try { kind = localStorage.getItem('tour-kind'); } catch { /* private mode */ }
   pickKind(kind);
-}
+});
 
 document.addEventListener('keydown', tourKeys, true);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && tour.on) stopTour(); });

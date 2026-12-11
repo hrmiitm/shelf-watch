@@ -132,15 +132,14 @@ uv run python -m http.server 8000 -d public      # or serve an already built pub
 
 ### Guided tours
 
-**Guided tour** (top right) opens a small menu: pick a walkthrough, **1 minute** (the default data story: problem,
-solution, what Gemini and Jev answer, cost) or **3 minutes** (the full walk, console included), or a pitch,
-**Client** or **Management** (an internal briefing), each about 2 minutes. Then **Play** (the narrated
-voice-over) or **Play with Aditi (AI)** (Aditi Gupta's cloned voice and a lip-synced face). Space pauses, the arrow
-keys skip, Esc ends. It replays saved results only; no model is called.
+**Guided tour** (top right) opens a small menu: **1 minute** (the client pitch: the problem, three real checks,
+what a pilot needs, Gemini's cost) or **3 minutes** (the full walk, console included), then **Play**. Both are
+narrated by a Maya TTS voice. Space pauses, the arrow keys skip, Esc ends. It replays saved results only; no model
+is called. `webapp/static/tour/tours.json` lists the tours offered.
 
 The voice-over, cloned voices and presenter clips are rendered offline from local services (Maya TTS, X-VC,
-MuseTalk), never by the app, and committed under `webapp/static/tour/` (3 minutes) and `webapp/static/tour/quick/`
-(1 minute). To change a tour, edit its `narration.json` and the scenes in `webapp/static/tour.js`, then rebuild in
+MuseTalk), never by the app, and committed under `webapp/static/tour/` (3 minutes) and `webapp/static/tour/client/`
+(1 minute). Cloned voices, AI presenters and two more tours were made but are not published; see AGENTS.md. To change a tour, edit its `narration.json` and the scenes in `webapp/static/tour.js`, then rebuild in
 order: voice-over, cloned voices, presenters. The steps, rules and the things that did not work are in
 [AGENTS.md section 11](AGENTS.md#11-guided-tours).
 
