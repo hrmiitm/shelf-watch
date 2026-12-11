@@ -29,7 +29,8 @@ from pathlib import Path
 import httpx
 
 TOUR = Path(__file__).resolve().parent / "static" / "tour"
-TOURS = {"full": TOUR, "quick": TOUR / "quick"}  # the three-minute tour and the one-minute tour
+# the three-minute and one-minute walks, and the two pitches (client, management briefing)
+TOURS = {"full": TOUR, "quick": TOUR / "quick", "client": TOUR / "client", "brief": TOUR / "brief"}
 SERVICE = "http://127.0.0.1:8766"
 HEIGHT = 400  # the presenter is shown at about 200 px wide; 400 px high stays sharp on dense screens
 
@@ -140,7 +141,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--force", action="store_true", help="render every cue again")
     p.add_argument("--crop", default="bust", help="bust, face, full, or X,Y,W,H in the prepared avatar's pixels")
     p.add_argument("--off", action="store_true", help="remove this presenter from the tour")
-    p.add_argument("--tour", choices=TOURS, default="full", help="which tour: full (3 min) or quick (1 min)")
+    p.add_argument(
+        "--tour",
+        choices=TOURS,
+        default="full",
+        help="which tour: full (3 min), quick (1 min), client or brief (the pitches)",
+    )
     p.add_argument("--source", help="prepared avatar to render from, if not the same id (prepared from --video)")
     p.add_argument("--height", type=int, default=HEIGHT, help=f"clip height in pixels (default {HEIGHT})")
     a = p.parse_args(argv)

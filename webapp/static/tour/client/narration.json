@@ -1,0 +1,104 @@
+{
+ "voice": "Ahana",
+ "language": "en",
+ "seed": 7,
+ "cues": [
+  {
+   "id": "aisle-1",
+   "text": "A shopper changes their mind and puts an item back on the wrong shelf."
+  },
+  {
+   "id": "aisle-2",
+   "text": "Your team might find it on their next walk through the aisles.",
+   "pause": 300
+  },
+  {
+   "id": "aisle-3",
+   "text": "Shelf Watch uses snapshots from your existing shelf cameras to tell staff where to look."
+  },
+  {
+   "id": "aisle-4",
+   "text": "This alert preview shows the camera, the shelf section and the item."
+  },
+  {
+   "id": "aisle-5",
+   "text": "Set up a shelf by saving a photo of it correctly stocked, and marking the product sections."
+  },
+  {
+   "id": "aisle-6",
+   "text": "On each check, a vision model compares a new snapshot with that photo.",
+   "pause": 300
+  },
+  {
+   "id": "checks-1",
+   "text": "On the left, the shelf is stocked correctly."
+  },
+  {
+   "id": "checks-2",
+   "text": "On the right, a zucchini blends in with the Brussels sprouts.",
+   "seed": 11
+  },
+  {
+   "id": "checks-3",
+   "text": "The red outline shows where to go, and the white box shows what to pick up.",
+   "pause": 300
+  },
+  {
+   "id": "checks-4",
+   "text": "On the next shelf, two items are out of place, so two sections are flagged."
+  },
+  {
+   "id": "checks-5",
+   "text": "The shelf of canned goods comes back clear."
+  },
+  {
+   "id": "checks-6",
+   "text": "An empty spot after a sale is ordinary shelf activity."
+  },
+  {
+   "id": "checks-7",
+   "text": "We're looking for items that belong somewhere else.",
+   "pause": 300
+  },
+  {
+   "id": "needs-1",
+   "text": "For a pilot, we'd confirm that we can pull clear, steady snapshots from your cameras."
+  },
+  {
+   "id": "needs-2",
+   "text": "We'd agree when to check, from scheduled rounds to checks requested by staff, and where those alerts should appear."
+  },
+  {
+   "id": "needs-3",
+   "text": "The vision model runs in the cloud, so that processing needs no dedicated hardware in the store.",
+   "pause": 300
+  },
+  {
+   "id": "cost-1",
+   "text": "At two checks a day across fifty cameras, that's about three thousand checks a month."
+  },
+  {
+   "id": "cost-2",
+   "text": "At the rates we measured, model processing would cost about seventy-five cents a month with Jev, or twenty-five dollars and fifty cents with Gemini."
+  },
+  {
+   "id": "cost-3",
+   "text": "Gemini got more of our test frames right, and can draw a box around the item.",
+   "seed": 11
+  },
+  {
+   "id": "cost-4",
+   "text": "We would estimate hosting, camera integration and alert delivery separately for your setup.",
+   "pause": 300,
+   "seed": 11
+  },
+  {
+   "id": "start-1",
+   "text": "I'd start with one aisle."
+  },
+  {
+   "id": "start-2",
+   "text": "Which shelf takes your team the most time to check today?"
+  }
+ ]
+}

@@ -289,7 +289,8 @@ section 5.
 ## 11. Guided tours
 
 A self-running presentation of the page for any viewer. One header button, **Guided tour**, opens a small menu:
-the length (1 minute, the default, or 3 minutes; kept in the browser, or `?tour=quick|full`), then **Play** (Maya
+which tour (Walkthrough: 1 minute, the default, or 3 minutes; Pitch: Client or Management; kept in the browser, or
+`?tour=quick|full|client|brief`), then **Play** (Maya
 voice-over, no presenter) or **Play with Aditi (AI)** (her cloned voice and lip-synced face). A "Play with" row is
 offered for every id that has both a presenter in `avatars.json` and a voice in `voices.json`; nothing else is
 chosen by the visitor (the user asked for one button with the settings folded away, not separate dropdowns). It
@@ -303,10 +304,14 @@ only replays saved results: no model is called.
   choice). Voice at `"speed": 0.9`, slower so lip sync and expression can be seen.
 - **3 minutes** (`webapp/static/tour/`): the problem, the idea, how it works, three real checks (camouflage, two
   intruders, all clear), the console for technical viewers, which model to pick, and a close.
+- **Client pitch** (`tour/client/`, about 2 minutes) and **Management briefing** (`tour/brief/`, about 2 minutes):
+  the user's presenter scripts (`c.md`, not committed) read aloud, with scenes from their screen notes (scenes
+  `CLIENT` and `BRIEF` in `tour.js`). A few phrases were reworded because Maya could not say them cleanly: "aisle"
+  alone (heard as "eye", "island"), "billed" ("build"), "canned-goods" ("canned goat's"), "We'd estimate".
 - Every number spoken (99%, 78%, 19 of 21, 34×, $25.50, $0.75) is read from the saved runs on the page and checked
   against them. If the shown runs change, check the scripts again; callouts read live values, words do not.
 
-### Files (the same layout in `tour/` and `tour/quick/`)
+### Files (the same layout in `tour/`, `tour/quick/`, `tour/client/` and `tour/brief/`)
 
 | File | Made by | Holds |
 |---|---|---|
@@ -374,9 +379,9 @@ every listed clip exists and is exported.
   and compare it with the text; Whisper itself hears Jev as "Jeff" and writes digits for spoken numbers, so judge
   those by ear. Re-roll with a cue `seed`, reword, use `speak` for names said better spelled otherwise ("Kwen"),
   and write numbers as words.
-- **Timing:** about 60 s and 2:56. Breaths between cues are 120 ms, 450 ms between parts and 1.2 s at the end, plus
+- **Timing:** about 60 s, 2:56, and about 2 minutes for each pitch. Breaths between cues are 120 ms, 450 ms between parts and 1.2 s at the end, plus
   any cue `pause`.
 - **Testing in a browser:** start the tour with a real click. A scripted `click()` is not a user gesture, so the
   browser blocks the audio and the tour runs on its fallback clock. Watch for console errors and the run time.
-- About 16 MB of clips are committed and deployed with the site (each extra presenter adds about 13 MB, each extra
+- About 26 MB of clips are committed and deployed with the site (each extra presenter adds about 13 MB, each extra
   voice about 2.7 MB).

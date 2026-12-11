@@ -19,8 +19,16 @@ const PARTS = { problem: 'The problem', idea: 'The idea', how: 'How it works', c
   outro: 'Thank you' };
 const QUICK_PARTS = { problem: 'The problem', solution: 'The solution', gemini: 'Gemini', jev: 'Jev', cost: 'The cost',
   end: 'Questions' };
-// two tours: the one-minute story (its files under quick/) and the full three-minute walk
-const TOURS = { quick: { dir: `${TOUR_DIR}quick/`, parts: QUICK_PARTS }, full: { dir: TOUR_DIR, parts: PARTS } };
+const CLIENT_PARTS = { aisle: 'From an aisle walk to a shelf', checks: 'Three real checks', needs: 'What your store needs',
+  cost: 'What it costs', start: 'How to start' };
+const BRIEF_PARTS = { poc: 'What the proof of concept does', built: 'What we built', pilot: 'What the pilot needs',
+  cost: 'What accuracy costs', decision: 'The pilot decision' };
+// the tours: the one-minute story (files under quick/), the three-minute walk, and two pitches from the presenter
+// scripts: one for a client, one for an internal management briefing. Scenes are filled in below.
+const TOURS = { quick: { dir: `${TOUR_DIR}quick/`, parts: QUICK_PARTS, end: 'Any questions?' },
+  full: { dir: TOUR_DIR, parts: PARTS, end: 'Thanks for watching' },
+  client: { dir: `${TOUR_DIR}client/`, parts: CLIENT_PARTS, end: 'Questions?' },
+  brief: { dir: `${TOUR_DIR}brief/`, parts: BRIEF_PARTS, end: 'Thanks for listening' } };
 const partOf = id => id.split('-')[0];
 const tourDir = () => TOURS[tour.kind].dir;
 
@@ -734,6 +742,272 @@ const QUICK = {
   },
 };
 
+// -- the two pitches: the words are the presenter scripts; the scenes follow their screen notes
+const monthOf = label => rowOf(label)?.querySelector('.estimate-month')?.textContent;
+const perMonth = () => q('.est-group')()?.textContent.replace(/^Estimate · /, '') || 'Per month';
+const checksAMonth = () => {
+  const [cams, times] = [...document.querySelectorAll('.estimate-inputs input')].map(i => +i.value || 0);
+  return cams && times ? cams * times * 30 : 0;
+};
+async function originalResults(c, target = q('.report-table')) {
+  unmark(); callout(null); spot(null); lens(null); c.start();
+  await renderOriginalResults();
+  await c.until(q('.report-table'), 4000);
+  await c.scroll(target, 'center');
+}
+async function toConsole(c) {
+  unmark(); callout(null); spot(null); lens(null); c.start();
+  demoFrame();
+  await c.scroll(q('#console'), 'start');
+}
+const box0 = () => boxIn(0, 0)() || frame(0, 1)()?.querySelector('rect.sbox');
+
+const CLIENT = {
+  'aisle-1': async c => {
+    await c.scroll(q('#overview'), 'start');
+    spot(q('.hero-text p'), { pad: 12 }); pointTo(q('.hero-text p'), [0.62, 0.18]);
+    await c.at(0.4); mark(q('.hero-text p'), 'Shoppers pick things up and put them back somewhere else.');
+  },
+  'aisle-2': async c => {
+    callout({ eyebrow: 'Today', title: 'Found on the next aisle walk', body: 'If someone happens to notice it' });
+  },
+  'aisle-3': async c => {
+    unmark(); callout(null);
+    spot(q('.hero-text p'), { pad: 12 }); pointTo(q('.hero-text p'), [0.75, 0.42]);
+    await c.at(1.0); mark(q('.hero-text p'), 'each new frame from a shelf camera');
+    callout({ eyebrow: 'Shelf Watch', title: 'Your existing cameras', body: 'Telling staff where to look' });
+  },
+  'aisle-4': async c => {
+    unmark(); callout(null);
+    const card = q('#phone .alert-card');
+    spot(card, { pad: 6, flag: true }); pointTo(card, [0.55, 0.6]);
+    const tag = card()?.querySelector('.tag')?.textContent, cam = card()?.querySelector('.alert-cam')?.textContent;
+    callout({ eyebrow: [tag, cam].filter(Boolean).join(' · '), title: 'Camera, section, item', body: card()?.querySelector('p')?.textContent, flag: true });
+  },
+  'aisle-5': async c => {
+    callout(null); c.start();
+    await c.scroll(q('#how-steps'), 'center');
+    await step(c, 0, 'Setup, once', 'A photo of the stocked shelf', 'Product sections marked once');
+  },
+  'aisle-6': c => step(c, 1, 'Each check', 'New snapshot vs that photo', 'A vision model, section by section'),
+  'checks-1': async c => {
+    unmark(); callout(null); c.start();
+    await c.scroll(chapter(0), 'center');
+    spot(frame(0, 0), { ok: true }); pointTo(frame(0, 0), [0.5, 0.5]);
+    callout({ eyebrow: 'On the left', title: 'Stocked correctly', ok: true });
+  },
+  'checks-2': async c => {
+    callout(null);
+    await replayed(c, 0);
+    spot(frame(0, 1), { flag: true }); pointTo(frame(0, 1), [0.3, 0.6]);
+    callout({ eyebrow: 'On the right', title: reasonOf(0, 0) || 'Something blends in', flag: true });
+  },
+  'checks-3': async c => {
+    callout(null);
+    spot(hot(0, 0), { pad: 6, flag: true }); pointTo(hot(0, 0), [0.7, 0.35]);
+    callout({ eyebrow: hotZones(0)[0]?.id, title: 'Red outline: where to go', flag: true });
+    await c.at(c.seconds * 0.5);
+    callout(null);
+    spot(box0, { pad: 10, flag: true }); pointTo(box0, [0.95, 0.95]);
+    lens(photoOf(0), box0);
+    callout({ eyebrow: 'White box', title: 'What to pick up', flag: true });
+  },
+  'checks-4': async c => {
+    unmark(); callout(null); lens(null); c.start();
+    await c.scroll(chapter(1), 'center');
+    await replayed(c, 1);
+    spot(frame(1, 1), { flag: true }); pointTo(hot(1, 0), [0.75, 0.4]);
+    const n = story(1);
+    callout({ eyebrow: plural(n?.zones.length || 0, 'section'), count: { to: n?.flagged.length || 0, suffix: ' flagged' }, title: 'Two items out of place', flag: true });
+    mark(verdictOf(1), lastText(verdictOf(1)), 'flag');
+  },
+  'checks-5': async c => {
+    unmark(); callout(null); c.start();
+    await c.scroll(chapter(2), 'center');
+    const head = () => chapter(2)()?.querySelector('.ch-head');
+    spot(() => chapter(2)()?.querySelector('.ch-frames'), { ok: true }); pointTo(frame(2, 1), [0.4, 0.4]);
+    mark(verdictOf(2), lastText(verdictOf(2)), 'ok');
+    callout({ eyebrow: 'Canned goods', title: 'All clear', body: 'No alert sent', ok: true });
+    await c.at(c.seconds * 0.6); spot(head, { pad: 10, ok: true });
+  },
+  'checks-6': async c => {
+    callout({ eyebrow: 'Not an alert', title: 'Empty spots after a sale', body: 'Ordinary shelf activity', ok: true });
+  },
+  'checks-7': async c => {
+    callout({ eyebrow: 'Alerts only for', title: 'Items that belong somewhere else', flag: true });
+  },
+  'needs-1': async c => {
+    await toConsole(c);
+    spot(q('.pair'), { pad: 6 }); pointTo(q('.pair .pane:last-child'), [0.4, 0.55]);
+    callout({ eyebrow: 'For a pilot · 1', title: 'Clear, steady snapshots', body: 'Two frames from the same camera' });
+  },
+  'needs-2': async c => {
+    callout({ eyebrow: 'For a pilot · 2', title: 'When to check', body: 'Scheduled rounds, or when staff ask' });
+    await c.at(c.seconds * 0.6);
+    callout({ eyebrow: 'For a pilot · 3', title: 'Where alerts appear', body: 'A phone, a laptop or any screen' });
+  },
+  'needs-3': async c => {
+    callout({ eyebrow: 'In the cloud', title: 'No hardware in the store', body: 'The vision model runs remotely', ok: true });
+  },
+  'cost-1': async c => {
+    await originalResults(c, q('.estimate-inputs'));
+    spot(q('.estimate-inputs'), { pad: 10 }); pointTo(q('.estimate-inputs input'), [0.5, 0.5]);
+    const n = checksAMonth();
+    callout({ eyebrow: perMonth(), count: n ? { to: n, suffix: ' checks' } : null, title: 'a month' });
+  },
+  'cost-2': async c => {
+    callout(null);
+    const months = qa('.report-table .estimate-month'), g = modelText('gemini'), j = modelText('jev');
+    spot(months, { pad: 8 }); pointTo(() => months().at(-1), [0.6, 0.6]);
+    callout({ eyebrow: perMonth(), title: `${j} ${monthOf(j)} · ${g} ${monthOf(g)}`, body: 'Model processing per month' });
+  },
+  'cost-3': async c => {
+    callout(null);
+    const g = modelText('gemini'), row = () => rowOf(g);
+    spot(row, { pad: 6, ok: true }); pointTo(row, [0.32, 0.5]);
+    if (rightOf(g)) callout({ eyebrow: g, count: rightOf(g), title: 'test frames exactly right', body: 'And a box around the item', ok: true });
+  },
+  'cost-4': async c => {
+    spot(q('.report-table'), { pad: 10 });
+    callout({ eyebrow: 'Quoted for your setup', title: 'Hosting, cameras, alerts', body: 'Estimated separately' });
+  },
+  'start-1': async c => {
+    callout(null); spot(null); c.start();
+    await c.scroll(q('#overview'), 'start');
+    spot(q('#phone .phone'), { pad: 8 }); pointTo(q('#phone .phone'), [0.3, 0.2]);
+    callout({ eyebrow: 'Start small', title: 'One aisle' });
+  },
+  'start-2': async c => {
+    callout({ eyebrow: 'Over to you', title: 'Which shelf takes longest to check?' });
+  },
+};
+
+const BRIEF = {
+  'poc-1': async c => {
+    await c.scroll(q('#overview'), 'start');
+    const card = q('#phone .alert-card');
+    spot(card, { pad: 6, flag: true }); pointTo(card, [0.55, 0.6]);
+    callout({ eyebrow: 'Management briefing', title: 'A snapshot becomes a task', body: 'Something a store associate can act on', flag: true });
+  },
+  'poc-2': async c => {
+    callout(null);
+    spot(q('.hero-text p'), { pad: 12 }); pointTo(q('.hero-text p'), [0.75, 0.42]);
+    await c.at(1.0); mark(q('.hero-text p'), 'zone by zone');
+    callout({ eyebrow: 'Each check', title: 'Stocked shelf vs later frame', body: 'Zones with something out of place are flagged' });
+  },
+  'poc-3': async c => {
+    unmark(); callout(null); c.start();
+    await c.scroll(chapter(0), 'center');
+    await replayed(c, 0);
+    spot(box0, { pad: 10, flag: true }); pointTo(box0, [0.95, 0.95]);
+    lens(photoOf(0), box0);
+    callout({ eyebrow: `Saved check 1 · ${hotZones(0)[0]?.id || ''}`, title: reasonOf(0, 0) || 'Foreign item', flag: true });
+  },
+  'poc-4': async c => {
+    await toConsole(c);
+    spot(q('#main'), { pad: -4 }); pointTo(q('#main h1'), [1, 1]);
+    callout({ eyebrow: 'Today', title: 'The console runs these checks' });
+  },
+  'poc-5': async c => {
+    callout(null); spot(null); c.start();
+    await c.scroll(q('#overview'), 'start');
+    spot(q('#phone .phone'), { pad: 8 }); pointTo(q('#phone .phone'), [0.3, 0.2]);
+    callout({ eyebrow: 'Next', title: 'Results on staff phones', body: 'How an alert could reach the store' });
+  },
+  'built-1': async c => {
+    await toConsole(c);
+    const base = q('.pair .pane:first-child');
+    spot(base, { pad: 6 }); pointTo(base, [0.5, 0.55]);
+    callout({ eyebrow: 'Per camera', title: 'Approved frame and zones' });
+  },
+  'built-2': async c => {
+    spot(q('.pair'), { pad: 6 }); pointTo(q('.pair .pane:last-child'), [0.4, 0.55]);
+    callout({ eyebrow: 'One request per model', title: 'Two images and zone IDs', body: 'A whole-frame check' });
+  },
+  'built-3': async c => {
+    callout(null); c.start();
+    await c.scroll(q('.results'), 'center');
+    await c.click(segBtn(modelText('jev')));
+    spot(finding, { pad: 8, flag: true }); pointTo(() => finding()?.querySelector('.score'), [0.5, 0.5]);
+    const score = parseFloat(finding()?.querySelector('.score')?.textContent);
+    callout({ eyebrow: modelText('jev'), count: score ? { to: score, suffix: '%' } : null, title: 'One probability per zone', flag: true });
+  },
+  'built-4': async c => {
+    callout(null); c.start();
+    await c.click(segBtn(modelText('gemini')));
+    if (!document.querySelector('.evidence .finding.pinned')) q('.evidence .finding')()?.click();
+    spot(q('.evidence'), { pad: 8, flag: true }); pointTo(() => finding()?.querySelector('.finding-text'), [0.3, 0.5]);
+    mark(() => finding()?.querySelector('.finding-text'), finding()?.querySelector('.finding-text')?.textContent.trim(), 'flag');
+    callout({ eyebrow: modelText('gemini'), title: 'A box and a short explanation', flag: true });
+  },
+  'built-5': async c => {
+    unmark();
+    spot(q('.results'), { pad: 8 }); pointTo(q('.results'), [0.5, 0.2]);
+    callout({ eyebrow: 'Same workflow', title: 'Verdict, latency, billed cost', body: 'Recorded for every run' });
+  },
+  'pilot-1': async c => {
+    callout(null); c.start();
+    await c.scroll(q('.pair'), 'start');
+    spot(q('.pair'), { pad: 6 }); pointTo(q('.pair .pane:last-child'), [0.5, 0.5]);
+    callout({ eyebrow: 'Pilot engineering', title: 'Reliable snapshots', body: 'And scheduled checks' });
+  },
+  'pilot-2': async c => {
+    callout({ eyebrow: 'Pilot engineering', title: 'Fresh baselines, existing alerts', body: 'New photo when the layout changes' });
+  },
+  'cost-1': async c => {
+    await originalResults(c);
+    const g = modelText('gemini'), row = () => rowOf(g);
+    spot(row, { pad: 6, ok: true }); pointTo(row, [0.32, 0.5]);
+    if (rightOf(g)) callout({ eyebrow: g, count: rightOf(g), title: 'frames exactly right', ok: true });
+  },
+  'cost-2': async c => {
+    const j = modelText('jev'), w = modelText('qwen');
+    spot(() => [rowOf(j), rowOf(w)], { pad: 6 }); pointTo(() => rowOf(j), [0.32, 0.5]);
+    if (rightOf(j)) callout({ eyebrow: `${j} and ${w}`, count: rightOf(j), title: 'frames exactly right' });
+  },
+  'cost-3': async c => {
+    spot(q('.report-table'), { pad: 10 });
+    callout({ eyebrow: 'Strict scoring', title: 'Exactly the reference zones', body: 'Or the frame counts as wrong' });
+  },
+  'cost-4': async c => {
+    callout(null);
+    const bars = qa('.report-table .cost-bar'), g = modelText('gemini'), times = timesOf(g);
+    spot(bars, { pad: 10, flag: true }); pointTo(() => bars().at(-1), [0.9, 0.5]);
+    callout({ eyebrow: 'Cost per check', count: times ? { to: Math.round(times), suffix: '×' } : null, title: `${g} vs ${modelText('jev')}`, flag: true });
+  },
+  'cost-5': async c => {
+    callout(null);
+    const months = qa('.report-table .estimate-month');
+    spot(months, { pad: 8 }); pointTo(() => months().at(-1), [0.6, 0.6]);
+    const rows = rowsOf().map(r => r.querySelector('th')?.textContent.trim());
+    callout({ eyebrow: perMonth(), title: rows.map(m => `${m} ${monthOf(m)}`).join(' · '), body: 'Model fees per month' });
+  },
+  'cost-6': async c => {
+    callout({ eyebrow: 'Billed, not list price', title: 'What the provider charged', body: 'For model tokens' });
+  },
+  'cost-7': async c => {
+    callout({ eyebrow: 'Not included', title: 'Hosting and integration', body: 'Estimated separately' });
+  },
+  'decision-1': async c => {
+    callout(null); c.start();
+    await c.scroll(q('#original-results'), 'start');
+    spot(q('.tradeoff-wrap'), { pad: 6 }); pointTo(q('.tradeoff-wrap'), [0.3, 0.3]);
+    callout({ eyebrow: 'The ask', title: 'A one-aisle pilot' });
+  },
+  'decision-2': async c => {
+    callout({ eyebrow: 'Phase 1', title: `${modelText('jev')} on sample images`, body: 'A frame through the system, an alert delivered' });
+  },
+  'decision-3': async c => {
+    callout({ eyebrow: 'Phase 2', title: `${modelText('jev')} and ${modelText('gemini')}, same frames`, body: 'Fresh, labelled by staff' });
+  },
+  'decision-4': async c => {
+    callout({ eyebrow: 'Compare', title: 'Misses · false alarms', body: 'Turnaround time and cost per check' });
+  },
+  'decision-5': async c => {
+    callout({ eyebrow: 'Then decide', title: 'What the store can act on', body: 'Reliably', ok: true });
+  },
+};
+
 async function step(c, k, eyebrow, title, body, flag = false) {
   const li = () => document.querySelectorAll('#how-steps li')[k];
   spot(li, { pad: 10, flag }); pointTo(() => li()?.querySelector('.how-icon'), [0.5, 0.5]);
@@ -809,7 +1083,7 @@ async function runCue(i, token) {
   caption(cue.text);
   const voice = tour.voice = voiceFor(cue);
   const c = context(cue, voice, token);
-  const act = (tour.kind === 'quick' ? QUICK : CUES)[cue.id];
+  const act = { quick: QUICK, full: CUES, client: CLIENT, brief: BRIEF }[tour.kind]?.[cue.id];
   // the cue's own preparation (scrolling, clicks) comes first; the voice starts when it calls c.at or c.start,
   // or once the preparation is done
   const acting = act ? Promise.resolve().then(() => act(c)) : Promise.resolve();
@@ -841,7 +1115,7 @@ async function runFrom(i) {
 async function endCard(token) {
   const end = tour.ui.end;
   let choice = null;
-  end.replaceChildren(el('b', {}, tour.kind === 'quick' ? 'Any questions?' : 'Thanks for watching'),
+  end.replaceChildren(el('b', {}, TOURS[tour.kind].end),
     el('p', {}, 'Every result in this tour is a real, saved model run.'),
     el('div', { class: 'tour-end-actions' },
       el('button', { class: 'btn btn-sm', onclick: () => { choice = 'replay'; } }, 'Replay the tour'),
@@ -1000,12 +1274,15 @@ async function loadMenus() {
   const read = async name => (await fetch(`${tourDir()}${name}.json`, { cache: 'no-cache' })).json();
   const [avatars, voices] = await Promise.all([read('avatars').catch(() => ({})), read('voices').catch(() => ({}))]);
   tour.menus = { avatars: avatars.avatars || {}, voices: voices.voices || {} };
-  const people = Object.entries(tour.menus.avatars).filter(([id, a]) => a.clips && tour.menus.voices[id]);
-  MENU?.querySelector('.tour-ai')?.replaceChildren(...people.map(([id, a]) =>
-    el('button', { class: 'tour-play ai', 'data-presenter': id, 'data-voice': id },
-      el('span', { class: 'tour-play-icon', 'aria-hidden': 'true' }),
-      el('span', { class: 'menu-name' }, `Play with ${a.label.split(' ')[0]} (AI)`,
-        el('small', {}, 'Cloned voice and lip-synced face')))));
+  const { avatars: faces, voices: clones } = tour.menus;
+  const row = (presenter, voice, name, note) => el('button', { class: 'tour-play ai', 'data-presenter': presenter, 'data-voice': voice },
+    el('span', { class: 'tour-play-icon', 'aria-hidden': 'true' }), el('span', { class: 'menu-name' }, name, el('small', {}, note)));
+  // a person with a face and a voice plays as both; a cloned voice without a face plays as the voice alone
+  const people = Object.entries(faces).filter(([id, a]) => a.clips && clones[id])
+    .map(([id, a]) => row(id, id, `Play with ${a.label.split(' ')[0]} (AI)`, 'Cloned voice and lip-synced face'));
+  const voiceOnly = Object.entries(clones).filter(([id]) => id !== 'original' && !faces[id]?.clips)
+    .map(([id, v]) => row('none', id, `Play in ${v.label}'s voice (AI)`, 'Cloned voice, no presenter'));
+  MENU?.querySelector('.tour-ai')?.replaceChildren(...people, ...voiceOnly);
 }
 function openMenu(open) {
   if (!MENU) return;

@@ -1,0 +1,134 @@
+{
+ "avatars": {
+  "aditi": {
+   "label": "Aditi Gupta",
+   "prepared": "2026-12-10T20:35:14+0530",
+   "clips": {
+    "poc-1": {
+     "v": "046627e9b4c6",
+     "seconds": 5.68,
+     "start": 0
+    },
+    "poc-2": {
+     "v": "f0573d033b5b",
+     "seconds": 8.48,
+     "start": 142
+    },
+    "poc-3": {
+     "v": "873e8f3985b0",
+     "seconds": 4.04,
+     "start": 354
+    },
+    "poc-4": {
+     "v": "48439fa80768",
+     "seconds": 2.08,
+     "start": 455
+    },
+    "poc-5": {
+     "v": "59c67436c077",
+     "seconds": 3.36,
+     "start": 507
+    },
+    "built-1": {
+     "v": "1743532dbbb6",
+     "seconds": 4.56,
+     "start": 81
+    },
+    "built-2": {
+     "v": "3c920a57cb4d",
+     "seconds": 6.44,
+     "start": 195
+    },
+    "built-3": {
+     "v": "9e17d564caaf",
+     "seconds": 2.88,
+     "start": 357
+    },
+    "built-4": {
+     "v": "b97ad5a154e8",
+     "seconds": 3.6,
+     "start": 429
+    },
+    "built-5": {
+     "v": "d3b12ec862fd",
+     "seconds": 6.64,
+     "start": 9
+    },
+    "pilot-1": {
+     "v": "36bc9d36ba24",
+     "seconds": 7.0,
+     "start": 175
+    },
+    "pilot-2": {
+     "v": "c7756387a19d",
+     "seconds": 8.32,
+     "start": 351
+    },
+    "cost-1": {
+     "v": "5f21283e89aa",
+     "seconds": 5.2,
+     "start": 49
+    },
+    "cost-2": {
+     "v": "9ea079c1a312",
+     "seconds": 2.56,
+     "start": 179
+    },
+    "cost-3": {
+     "v": "3c4248baa494",
+     "seconds": 5.08,
+     "start": 244
+    },
+    "cost-4": {
+     "v": "9e38c60a2c9a",
+     "seconds": 4.96,
+     "start": 372
+    },
+    "cost-5": {
+     "v": "ff31e1a171c9",
+     "seconds": 9.52,
+     "start": 496
+    },
+    "cost-6": {
+     "v": "cce6502ca9ad",
+     "seconds": 4.72,
+     "start": 224
+    },
+    "cost-7": {
+     "v": "7d881918254c",
+     "seconds": 3.04,
+     "start": 342
+    },
+    "decision-1": {
+     "v": "93cc1df7722b",
+     "seconds": 4.92,
+     "start": 418
+    },
+    "decision-2": {
+     "v": "ad91832b74c5",
+     "seconds": 6.0,
+     "start": 31
+    },
+    "decision-3": {
+     "v": "254dbe01aa6c",
+     "seconds": 4.36,
+     "start": 181
+    },
+    "decision-4": {
+     "v": "9d92c1b1ae5d",
+     "seconds": 5.0,
+     "start": 290
+    },
+    "decision-5": {
+     "v": "5505d5a3d85d",
+     "seconds": 3.52,
+     "start": 416
+    }
+   },
+   "idle": {
+    "v": "9a4651e8df42",
+    "seconds": 20.36
+   }
+  }
+ }
+}

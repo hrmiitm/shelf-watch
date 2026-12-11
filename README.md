@@ -132,8 +132,9 @@ uv run python -m http.server 8000 -d public      # or serve an already built pub
 
 ### Guided tours
 
-**Guided tour** (top right) opens a small menu: pick **1 minute** (the default data story: problem, solution, what
-Gemini and Jev answer, cost) or **3 minutes** (the full walk, console included), then **Play** (the narrated
+**Guided tour** (top right) opens a small menu: pick a walkthrough, **1 minute** (the default data story: problem,
+solution, what Gemini and Jev answer, cost) or **3 minutes** (the full walk, console included), or a pitch,
+**Client** or **Management** (an internal briefing), each about 2 minutes. Then **Play** (the narrated
 voice-over) or **Play with Aditi (AI)** (Aditi Gupta's cloned voice and a lip-synced face). Space pauses, the arrow
 keys skip, Esc ends. It replays saved results only; no model is called.
 

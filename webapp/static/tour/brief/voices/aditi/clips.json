@@ -1,0 +1,98 @@
+{
+ "poc-1": {
+  "v": "0c77f3f057c8",
+  "seconds": 5.68
+ },
+ "poc-2": {
+  "v": "edd3ed01d4b9",
+  "seconds": 8.48
+ },
+ "poc-3": {
+  "v": "eb69bc72087e",
+  "seconds": 4.059
+ },
+ "poc-4": {
+  "v": "439c6fa3d41d",
+  "seconds": 2.094
+ },
+ "poc-5": {
+  "v": "6a5192486cee",
+  "seconds": 3.362
+ },
+ "built-1": {
+  "v": "ecbf5a814dfd",
+  "seconds": 4.562
+ },
+ "built-2": {
+  "v": "4ca08f2f9308",
+  "seconds": 6.461
+ },
+ "built-3": {
+  "v": "055f2f0c3521",
+  "seconds": 2.882
+ },
+ "built-4": {
+  "v": "f5535e102740",
+  "seconds": 3.602
+ },
+ "built-5": {
+  "v": "dc72adaaa401",
+  "seconds": 6.64
+ },
+ "pilot-1": {
+  "v": "85029c97b4a4",
+  "seconds": 7.036
+ },
+ "pilot-2": {
+  "v": "cf7efe2c20cf",
+  "seconds": 8.32
+ },
+ "cost-1": {
+  "v": "7cb210c35a8b",
+  "seconds": 5.2
+ },
+ "cost-2": {
+  "v": "ad9d086c5295",
+  "seconds": 2.587
+ },
+ "cost-3": {
+  "v": "9ab4ae0bdc46",
+  "seconds": 5.118
+ },
+ "cost-4": {
+  "v": "2d3188aa970b",
+  "seconds": 4.96
+ },
+ "cost-5": {
+  "v": "c6c52cc20e57",
+  "seconds": 9.52
+ },
+ "cost-6": {
+  "v": "d76a5d733190",
+  "seconds": 4.72
+ },
+ "cost-7": {
+  "v": "c0f22c33ee48",
+  "seconds": 3.04
+ },
+ "decision-1": {
+  "v": "90643db4c6a0",
+  "seconds": 4.929
+ },
+ "decision-2": {
+  "v": "375c00b9ba19",
+  "seconds": 6.008
+ },
+ "decision-3": {
+  "v": "06778c934dc2",
+  "seconds": 4.365
+ },
+ "decision-4": {
+  "v": "2092a3955d52",
+  "seconds": 5.033
+ },
+ "decision-5": {
+  "v": "f1bd879d5a62",
+  "seconds": 3.52
+ }
+}

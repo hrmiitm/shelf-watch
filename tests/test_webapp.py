@@ -268,7 +268,7 @@ def test_http_routes(server):
     status, ctype, body = get(server + "/")
     assert status == 200 and b"Shelf Watch" in body and ctype.startswith("text/html")
     assert get(server + "/static/app.js")[1].startswith(("text/javascript", "application/javascript"))
-    for tour in ("/static/tour/", "/static/tour/quick/"):  # the three-minute and one-minute tours
+    for tour in ("/static/tour/", *(f"/static/tour/{d}/" for d in ("quick", "client", "brief"))):  # every tour
         narration = json.loads(get(server + f"{tour}narration.json")[2])
         first = narration["cues"][0]["id"]
         assert get(server + f"{tour}audio/{first}.mp3")[1] == "audio/mpeg"
@@ -410,7 +410,8 @@ def test_static_site_is_a_copy_of_the_live_data(cfg, secrets, store, data, tmp_p
     assert read("config")["static"] and [m["key"] for m in read("config")["models"]] == ["jev", "qwen", "gemini"]
     assert 'data-app-mode="static"' in (out / "index.html").read_text()
     assert 'src="static/tour.js?v=' in (out / "index.html").read_text()
-    for tour_dir in (out / "static" / "tour", out / "static" / "tour" / "quick"):  # the tours play from the copy
+    tours = [out / "static" / "tour", *(out / "static" / "tour" / d for d in ("quick", "client", "brief"))]
+    for tour_dir in tours:  # the tours play from the copy
         tour = json.loads((tour_dir / "clips.json").read_text())
         assert tour and all((tour_dir / "audio" / f"{cue}.mp3").is_file() for cue in tour)
         for avatar, entry in json.loads((tour_dir / "avatars.json").read_text())["avatars"].items():

@@ -1,0 +1,90 @@
+{
+ "aisle-1": {
+  "v": "c30f4dd40e19",
+  "seconds": 4.325
+ },
+ "aisle-2": {
+  "v": "af266cf44e12",
+  "seconds": 3.266
+ },
+ "aisle-3": {
+  "v": "02a90dc1a8a3",
+  "seconds": 5.6
+ },
+ "aisle-4": {
+  "v": "defce7542dad",
+  "seconds": 5.042
+ },
+ "aisle-5": {
+  "v": "67695a68a270",
+  "seconds": 5.956
+ },
+ "aisle-6": {
+  "v": "82cd4bf28d2e",
+  "seconds": 4.802
+ },
+ "checks-1": {
+  "v": "ea27725124a5",
+  "seconds": 2.882
+ },
+ "checks-2": {
+  "v": "5ab849392c26",
+  "seconds": 3.959
+ },
+ "checks-3": {
+  "v": "7e933f03215e",
+  "seconds": 4.802
+ },
+ "checks-4": {
+  "v": "82bbe566c6ff",
+  "seconds": 4.706
+ },
+ "checks-5": {
+  "v": "33a33542f0fa",
+  "seconds": 2.588
+ },
+ "checks-6": {
+  "v": "5378bf923272",
+  "seconds": 4.24
+ },
+ "checks-7": {
+  "v": "98a510317c69",
+  "seconds": 2.694
+ },
+ "needs-1": {
+  "v": "b4682828e4bd",
+  "seconds": 5.422
+ },
+ "needs-2": {
+  "v": "c1948378541f",
+  "seconds": 6.16
+ },
+ "needs-3": {
+  "v": "01c2fd07967d",
+  "seconds": 5.498
+ },
+ "cost-1": {
+  "v": "5078fd1fe01c",
+  "seconds": 4.958
+ },
+ "cost-2": {
+  "v": "2a0fe613b248",
+  "seconds": 9.68
+ },
+ "cost-3": {
+  "v": "53e36d9f2759",
+  "seconds": 4.64
+ },
+ "cost-4": {
+  "v": "79296da3dda1",
+  "seconds": 5.762
+ },
+ "start-1": {
+  "v": "4f9eece1578e",
+  "seconds": 1.495
+ },
+ "start-2": {
+  "v": "83a4067a6846",
+  "seconds": 3.44
+ }
+}

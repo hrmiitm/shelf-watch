@@ -25,7 +25,8 @@ from pathlib import Path
 import httpx
 
 TOUR = Path(__file__).resolve().parent / "static" / "tour"
-TOURS = {"full": TOUR, "quick": TOUR / "quick"}  # the three-minute tour and the one-minute tour
+# the three-minute and one-minute walks, and the two pitches (client, management briefing)
+TOURS = {"full": TOUR, "quick": TOUR / "quick", "client": TOUR / "client", "brief": TOUR / "brief"}
 TTS = "http://127.0.0.1:8765/v1/audio/speech"
 # trim the silence the voice leaves at either end, even out loudness, small mono MP3
 FILTER = (
@@ -93,7 +94,12 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="python -m webapp.tour_audio", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)  # fmt: skip
     p.add_argument("--force", action="store_true", help="render every cue again")
-    p.add_argument("--tour", choices=TOURS, default="full", help="which tour: full (3 min) or quick (1 min)")
+    p.add_argument(
+        "--tour",
+        choices=TOURS,
+        default="full",
+        help="which tour: full (3 min), quick (1 min), client or brief (the pitches)",
+    )
     a = p.parse_args(argv)
     global TOUR
     TOUR = TOURS[a.tour]

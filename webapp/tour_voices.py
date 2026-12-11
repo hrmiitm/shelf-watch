@@ -25,7 +25,8 @@ import tempfile
 from pathlib import Path
 
 TOUR = Path(__file__).resolve().parent / "static" / "tour"
-TOURS = {"full": TOUR, "quick": TOUR / "quick"}  # the three-minute tour and the one-minute tour
+# the three-minute and one-minute walks, and the two pitches (client, management briefing)
+TOURS = {"full": TOUR, "quick": TOUR / "quick", "client": TOUR / "client", "brief": TOUR / "brief"}
 XVC = Path(os.environ.get("XVC_ROOT", Path.home() / "Documents/Sep2026/work/haru-model/X-VC"))
 ORIGINAL = {"label": "Ahana (Maya TTS)"}
 TOLERANCE = 0.1  # seconds a cloned cue may differ from the original before the lips drift
@@ -85,7 +86,12 @@ def main(argv: list[str] | None = None) -> None:
     global XVC, TOUR
     p = argparse.ArgumentParser(prog="python -m webapp.tour_voices", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)  # fmt: skip
-    p.add_argument("--tour", choices=TOURS, default="full", help="which tour: full (3 min) or quick (1 min)")
+    p.add_argument(
+        "--tour",
+        choices=TOURS,
+        default="full",
+        help="which tour: full (3 min), quick (1 min), client or brief (the pitches)",
+    )
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
     c = sub.add_parser("clone", help="clone the voice-over into a reference speaker's voice (local X-VC)")

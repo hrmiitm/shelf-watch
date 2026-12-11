@@ -117,8 +117,8 @@ class App:
             raise ValueError("Zone points must be normalized coordinates within the image") from e
 
 
-TOUR_FILE = (  # the three-minute tour, and the one-minute tour under quick/
-    r"/static/tour/((?:quick/)?"
+TOUR_FILE = (  # the three-minute tour, and the others under quick/, client/ and brief/
+    r"/static/tour/((?:(?:quick|client|brief)/)?"
     r"(?:audio/|voices/[a-z0-9_-]+/(?:audio/)?|avatars/[a-z0-9_-]+/)?[a-z0-9_-]+\.(?:json|mp3|mp4))"
 )
 
