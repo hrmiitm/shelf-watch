@@ -75,6 +75,8 @@ run_bench.py only: core/scoring.py compares with labels -> summary.csv, summary.
 | `vlm_engine/engine.py` | Chat-completions body. Extracts and validates JSON, makes one repair retry, and converts boxes to pixels. |
 | `prompts/*.md` | `decision_{whole,pairs}.md` and `vlm_{whole,pairs}.md`. They are short and generic, and each is hashed into every result. |
 | `webapp/` | `python -m webapp` serves the local app (`server.py`) and, when stopped, writes the read-only copy of the same data into `public/` (`export.py`; also `python -m webapp static`). GitHub Actions deploys `public/`. `runner.py` runs the selected models, `store.py` saves history and preferences, `report.py` builds the saved-results page and `cost_study.py` measures relative costs. |
+| `webapp/static/tour.js`, `webapp/static/tour/` | The guided tours: the page-side player and its scenes, and the scripts, voice-over, cloned voices and presenter clips (section 11). |
+| `webapp/tour_audio.py`, `tour_voices.py`, `xvc_clone.py`, `tour_avatar.py` | Offline tools that render the tours' voice-over (Maya TTS), cloned voices (X-VC) and presenters (MuseTalk) from local services. The app never calls them. |
 | `tests/` | Synthetic images and fake HTTP transports (respx). Tests make no network calls. |
 
 Design rules: keep it small, with no frameworks, plugin systems or deep class hierarchies. The gateway changes only
@@ -259,12 +261,8 @@ section 5.
   It never calls a model and never shows the labelled benchmark. The console compares each selected scenario with its
   baseline side by side, with zones. Original results plots frames right against cost per frame for each model
   (cost relative to the cheapest model, log axis by default, linear on request) above the model table.
-- **Guided tour** (top right, next to Present) is a narrated walk through the whole page, about 3.5 minutes: the
-  voice-over plays cue by cue while the page scrolls, a pointer clicks and a glass spotlight, callouts and text marks
-  show what is said. It replays saved results only and puts the visitor's choices back afterwards. Words live in
-  `webapp/static/tour/narration.json`; `uv run python -m webapp.tour_audio` renders changed cues with the local Maya
-  TTS service (`~/services/maya-tts/start.sh`, voice Ahana, English) into `webapp/static/tour/audio/`. Actions per
-  cue are in `webapp/static/tour.js`.
+- **Guided tour** (top right, next to Present): a narrated, self-running walk through the page, 1 or 3 minutes, with
+  an optional lip-synced AI presenter and a choice of voices. See section 11.
 - The first four cameras in the saved order (Camera 02, 06, 04, 01) are visible by default. **More cameras** opens
   the rest and starts collapsed. Camera and scenario order, theme, model choices and selected runs persist. The
   static site resets a visitor's saved choices when the published defaults change.
@@ -287,3 +285,98 @@ section 5.
   rerun or recompute it. Scored against `data/labels.json` (exact set of flagged zones per frame), the same runs
   got Gemini 19/21, Jev 16/21, Qwen 16/21 and Clef 14/21 right (Clef is no longer shown in the app). The console shows the reference answer per
   scenario and marks each shown model's answer as right, a false alarm or a miss (`reference` in the config).
+
+## 11. Guided tours
+
+A self-running presentation of the page for any viewer. One header button, **Guided tour**, opens a small menu:
+the length (1 minute, the default, or 3 minutes; kept in the browser, or `?tour=quick|full`), then **Play** (Maya
+voice-over, no presenter) or **Play with Aditi (AI)** (her cloned voice and lip-synced face). A "Play with" row is
+offered for every id that has both a presenter in `avatars.json` and a voice in `voices.json`; nothing else is
+chosen by the visitor (the user asked for one button with the settings folded away, not separate dropdowns). It
+only replays saved results: no model is called.
+
+### The two tours
+
+- **1 minute** (`webapp/static/tour/quick/`), a data story for any audience: the problem, a vision model as the
+  solution on a real shelf (the zucchini under a magnifier), what Gemini answers (box, name, confidence), what Jev
+  answers (one probability per zone), the cost, then "That's all. Any questions?" (no thank-you, by the user's
+  choice). Voice at `"speed": 0.9`, slower so lip sync and expression can be seen.
+- **3 minutes** (`webapp/static/tour/`): the problem, the idea, how it works, three real checks (camouflage, two
+  intruders, all clear), the console for technical viewers, which model to pick, and a close.
+- Every number spoken (99%, 78%, 19 of 21, 34×, $25.50, $0.75) is read from the saved runs on the page and checked
+  against them. If the shown runs change, check the scripts again; callouts read live values, words do not.
+
+### Files (the same layout in `tour/` and `tour/quick/`)
+
+| File | Made by | Holds |
+|---|---|---|
+| `narration.json` | hand | `voice`, `language`, `seed`, optional `speed`; cues `{id, text, speak?, seed?, pause?}`. The id prefix (`problem-1`) is the part. |
+| `clips.json`, `audio/<cue>.mp3` | `tour_audio` | the original voice-over (Maya, voice Ahana) and each cue's length |
+| `voices.json`, `voices/<id>/` | `tour_voices` | cloned voices; every cue the same length as the original (±0.1 s) |
+| `avatars.json`, `avatars/<id>/<cue>.mp4`, `idle.mp4` | `tour_avatar` | presenter clips per cue (with the footage `start` frame) and a looping idle clip |
+| `webapp/static/tour.js` | hand | the player, and the scenes: `CUES` (3 minutes) and `QUICK` (1 minute), one function per cue id |
+
+### Changing a tour (order matters)
+
+```bash
+~/services/maya-tts/start.sh && uv run python -m webapp.tour_audio [--tour quick]; ~/services/maya-tts/stop.sh
+# check every line with Whisper; re-roll a bad take with a cue "seed", or reword it
+R=~/Documents/Sep2026/work/live-translate-clone/voices  # X-VC reference clips
+uv run python -m webapp.tour_voices [--tour quick] clone aditi --label Aditi --reference $R/aditi.wav
+~/services/musetalk/start.sh                        # then per presenter (crop: aditi 0,160,560,560)
+uv run python -m webapp.tour_avatar [--tour quick] --avatar aditi --crop 0,160,560,560
+~/services/musetalk/stop.sh
+uv run python -m webapp static --out /tmp/x --serve --port 8771   # check in a browser; leaves public/ alone
+```
+
+Text → voice-over → cloned voices → presenters. Each tool re-renders only what changed (keys cover text, seed,
+speed, voice, footage and crop). Removing or adding a cue shifts later footage start frames, so later presenter clips
+re-render; that is expected. Run the three services one at a time: the GPU has 6 GB. `uv run pytest` checks that
+every listed clip exists and is exported.
+
+### How the page plays it (`tour.js`)
+
+- One clock (`tour.now`) drives everything and stops on pause. A cue's function sets up the scene; the voice starts
+  when it calls `c.start()`/`c.at()` or when its set-up ends. Call `c.start()` before slow scrolls and clicks, or the
+  pauses add up and the tour runs long.
+- Scene tools: `spot` (glass ring: blue explains, `flag` red for a foreign item, `ok` green for all clear),
+  `callout` (with `count` for numbers that count up), `mark` (marker sweep on a phrase), `lens` (magnifier),
+  `pointTo`/`c.click` (pointer), `c.scroll`. Chapter cards, word-by-word captions and part ticks are automatic.
+- Captions: a slim, see-through strip; its controls show on hover, focus or pause. The page is never darkened.
+- The presenter sits at **one fixed place, bottom right**, never moving. `c.scroll` stops targets above it, and
+  callouts and the lens move off it. Full-width highlights may pass under its corner.
+- Presenter video follows the audio: small drift is closed by `playbackRate` (±12%), only big gaps are jumped. Between
+  lines it shows `idle.mp4` from the pose the last line ended on (`start/25 + seconds`, modulo the idle length); the
+  next line fades in over it.
+- Numbers come from the page (`rowOf`, `rightOf`, `timesOf`, the evidence rows), never typed into the scenes.
+
+### Decisions, and what not to do again
+
+- **Voices and faces only of people who agreed.** Published: Aditi Gupta only (face and voice), by the user's
+  choice. Also made, with consent, but not published: presenters Anand Subramanian and Vikram Nayak, voices Hritik,
+  Anand, Carlton and Vikram. Their rendered clips (both tours, as of 2026-12-11) are kept outside the repo in
+  `~/Documents/Sep2026/work/shelf-watch-tour-extras/tour-2026-12-11/`; to bring one back, copy its folder into
+  `avatars/` or `voices/` and its entry into `avatars.json` or `voices.json`, in both tours, or render it again
+  (references: hritik `mine.wav`, anand `anandvoice.wav`, carlton `carl.wav`, vikram `vikram.wav`; crop `full`).
+  Clips only stay in sync if the script has not changed since. Ask before publishing anyone else.
+- **MuseTalk only moves lips; it makes no voice.** Presenters are rendered once from the original Maya audio, and
+  every voice fits them only because X-VC keeps each cue's exact length. A voice with other timing (a real
+  recording, a cloning TTS) needs its own presenter renders, or the lips drift.
+- **Small presenter, fixed place.** Tried and rejected by the user: a presenter that moved to the freest corner
+  (distracting), a large 9:16 portrait in its own column (too big), a name label on the card, darkening the page
+  around the spotlight. Keep the presenter 140–210 px wide, bottom right, no label.
+- **Never a frozen face.** A paused video between lines looked broken; hence the idle loop. It is rendered over
+  silence and covers exactly one forward-and-back pass of the footage (`2 × frames`), so it loops without a jump.
+- **Footage:** 6–10 s of the person facing the camera, 25 fps, face clear, little hand movement over the mouth;
+  meeting tiles are cut and upscaled with `~/services/musetalk/scripts/enhance_video.py`. MuseTalk redraws a
+  256 × 256 face, so keep the face small in the output (400 px clips).
+- **Maya sometimes garbles a word** (Gemini came out as "Germany") or adds one. Transcribe every take with Whisper
+  and compare it with the text; Whisper itself hears Jev as "Jeff" and writes digits for spoken numbers, so judge
+  those by ear. Re-roll with a cue `seed`, reword, use `speak` for names said better spelled otherwise ("Kwen"),
+  and write numbers as words.
+- **Timing:** about 60 s and 2:56. Breaths between cues are 120 ms, 450 ms between parts and 1.2 s at the end, plus
+  any cue `pause`.
+- **Testing in a browser:** start the tour with a real click. A scripted `click()` is not a user gesture, so the
+  browser blocks the audio and the tour runs on its fallback clock. Watch for console errors and the run time.
+- About 16 MB of clips are committed and deployed with the site (each extra presenter adds about 13 MB, each extra
+  voice about 2.7 MB).

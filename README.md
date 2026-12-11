@@ -130,6 +130,19 @@ uv run python -m http.server 8000 -d public      # or serve an already built pub
 - The spend cap is for one session: what this run of the app spends (dry runs excluded). A new analysis is refused
   (HTTP 402) when it could pass the cap.
 
+### Guided tours
+
+**Guided tour** (top right) opens a small menu: pick **1 minute** (the default data story: problem, solution, what
+Gemini and Jev answer, cost) or **3 minutes** (the full walk, console included), then **Play** (the narrated
+voice-over) or **Play with Aditi (AI)** (Aditi Gupta's cloned voice and a lip-synced face). Space pauses, the arrow
+keys skip, Esc ends. It replays saved results only; no model is called.
+
+The voice-over, cloned voices and presenter clips are rendered offline from local services (Maya TTS, X-VC,
+MuseTalk), never by the app, and committed under `webapp/static/tour/` (3 minutes) and `webapp/static/tour/quick/`
+(1 minute). To change a tour, edit its `narration.json` and the scenes in `webapp/static/tour.js`, then rebuild in
+order: voice-over, cloned voices, presenters. The steps, rules and the things that did not work are in
+[AGENTS.md section 11](AGENTS.md#11-guided-tours).
+
 ### Publishing the static site
 
 This folder is the [hrmiitm/shelf-watch](https://github.com/hrmiitm/shelf-watch) repository, one branch: `main`.

@@ -3,11 +3,13 @@
     ~/services/maya-tts/start.sh                     # the service listens on 127.0.0.1:8765
     uv run python -m webapp.tour_audio               # renders new or changed cues only
     uv run python -m webapp.tour_audio --force       # renders every cue again
+    uv run python -m webapp.tour_audio --tour quick  # the one-minute tour, in webapp/static/tour/quick/
 
 Reads webapp/static/tour/narration.json (the words, voice and seed) and writes one MP3 per cue to
 webapp/static/tour/audio/ and their lengths to webapp/static/tour/clips.json, which the page reads. A cue's optional
 "speak" text is what the voice says when it should differ from the caption (a spelling that reads better aloud),
-and an optional "seed" retries one cue whose take dropped or repeated words.
+and an optional "seed" retries one cue whose take dropped or repeated words. A script's optional "speed" (1 = normal)
+slows or quickens the whole voice-over.
 Nothing here calls a paid API: the service is local.
 """
 
@@ -23,6 +25,7 @@ from pathlib import Path
 import httpx
 
 TOUR = Path(__file__).resolve().parent / "static" / "tour"
+TOURS = {"full": TOUR, "quick": TOUR / "quick"}  # the three-minute tour and the one-minute tour
 TTS = "http://127.0.0.1:8765/v1/audio/speech"
 # trim the silence the voice leaves at either end, even out loudness, small mono MP3
 FILTER = (
@@ -34,9 +37,10 @@ FILTER = (
 
 def _key(cue: dict, script: dict) -> str:
     said = cue.get("speak") or cue["text"]
-    return hashlib.sha256(
-        json.dumps([said, script["voice"], script["language"], cue.get("seed", script["seed"])]).encode()
-    ).hexdigest()[:12]
+    key = [said, script["voice"], script["language"], cue.get("seed", script["seed"])]
+    if script.get("speed", 1) != 1:
+        key.append(script["speed"])
+    return hashlib.sha256(json.dumps(key).encode()).hexdigest()[:12]
 
 
 def _seconds(path: Path) -> float:
@@ -64,6 +68,7 @@ def render(force: bool = False) -> dict[str, dict]:
                 "voice": script["voice"],
                 "language": script["language"],
                 "seed": cue.get("seed", script["seed"]),
+                "speed": script.get("speed", 1),
                 "response_format": "wav",
             }
             r = client.post(TTS, json=body)
@@ -88,7 +93,11 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="python -m webapp.tour_audio", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)  # fmt: skip
     p.add_argument("--force", action="store_true", help="render every cue again")
-    render(p.parse_args(argv).force)
+    p.add_argument("--tour", choices=TOURS, default="full", help="which tour: full (3 min) or quick (1 min)")
+    a = p.parse_args(argv)
+    global TOUR
+    TOUR = TOURS[a.tour]
+    render(a.force)
 
 
 if __name__ == "__main__":

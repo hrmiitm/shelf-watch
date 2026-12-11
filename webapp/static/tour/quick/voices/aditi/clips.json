@@ -1,0 +1,50 @@
+{
+ "problem-1": {
+  "v": "f410461f42b9",
+  "seconds": 3.224
+ },
+ "problem-2": {
+  "v": "15b2edc484db",
+  "seconds": 3.708
+ },
+ "solution-1": {
+  "v": "3c068d5d847d",
+  "seconds": 3.633
+ },
+ "solution-2": {
+  "v": "51153fcb299b",
+  "seconds": 3.959
+ },
+ "solution-3": {
+  "v": "2f58f4d28b6e",
+  "seconds": 3.545
+ },
+ "gemini-1": {
+  "v": "b55abf33077e",
+  "seconds": 5.317
+ },
+ "gemini-2": {
+  "v": "0a0190b27e50",
+  "seconds": 4.841
+ },
+ "jev-1": {
+  "v": "547bd7032f8d",
+  "seconds": 5.855
+ },
+ "jev-2": {
+  "v": "cbb53a8495e4",
+  "seconds": 2.491
+ },
+ "cost-1": {
+  "v": "c73970e3555f",
+  "seconds": 5.127
+ },
+ "cost-2": {
+  "v": "d8584c214b34",
+  "seconds": 8.608
+ },
+ "end-1": {
+  "v": "6ded821c1239",
+  "seconds": 2.105
+ }
+}

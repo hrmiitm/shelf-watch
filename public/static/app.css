@@ -682,7 +682,25 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 /* guided tour: a glass spotlight, callouts and a pointer over the live page, with captions in a bar at the bottom.
    The spotlight is a glowing ring only: the rest of the page is not dimmed. */
 .tour-btn svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.touring .tour-btn { display: none; }
+.touring .tour-wrap { display: none; }
+.tour-menu { top: 38px; bottom: auto; width: 280px; z-index: 40; display: flex; flex-direction: column; gap: 4px; }
+.tour-menu[hidden] { display: none; }
+.tour-len { display: flex; margin: 2px 2px 6px; }
+.tour-len .seg-btn { flex: 1; }
+.tour-play {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; width: 100%; padding: 8px;
+  border: 0; border-radius: 8px; background: none; color: var(--text); text-align: left; cursor: pointer;
+  transition: background-color .15s var(--ease);
+}
+.tour-play:hover, .tour-play:focus-visible { background: var(--raised); }
+.tour-play-icon { width: 28px; height: 28px; border-radius: 50%; background: var(--raised); position: relative; }
+.tour-play-icon::after {
+  content: ""; position: absolute; left: 11px; top: 9px; border-style: solid; border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent var(--text);
+}
+.tour-play.ai .tour-play-icon { background: var(--accent); }
+.tour-play.ai .tour-play-icon::after { border-left-color: #fff; }
+.tour-ai:empty { display: none; }
 .tour-glass {
   background: color-mix(in srgb, var(--card) 66%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
@@ -714,9 +732,6 @@ dl.kv dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
 .tour-callout p { margin: 0; color: var(--text-2); font-size: 0.893rem; line-height: 1.4; }
 .tour-eyebrow { font-size: 0.75rem; color: var(--accent); }
 .tour-eyebrow.flag { color: var(--flag); }
-.tour-callout.big { max-width: 440px; padding: 28px 32px; text-align: center; gap: 8px; }
-.tour-callout.big b { font-size: 1.9rem; letter-spacing: -0.01em; }
-.tour-callout.big p { font-size: 1.05rem; }
 @keyframes tour-in { from { opacity: 0; scale: .96; } }
 .tour-cursor {
   position: fixed; left: 0; top: 0; z-index: 76; pointer-events: none; opacity: 0; margin: -3px 0 0 -4px;
@@ -737,16 +752,81 @@ mark.tour-mark {
   transition: background-size .9s var(--ease);
 }
 mark.tour-mark.flag { --hl: var(--flag); }
+mark.tour-mark.ok { --hl: var(--ok); }
 mark.tour-mark.on { background-size: 100% 100%; }
+.tour-spot.ok { --ring: var(--ok); }
+.tour-eyebrow.ok { color: var(--ok); }
+.tour-stat {
+  font-size: 2.1rem; font-weight: 650; line-height: 1.05; letter-spacing: -0.02em; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.tour-stat.flag { color: var(--flag); }
+.tour-stat.ok { color: var(--ok); }
+/* chapter titles: a number and a name, top centre, between parts */
+.tour-chapter {
+  position: fixed; left: 50%; top: 22px; z-index: 77; display: flex; align-items: baseline; gap: 12px;
+  padding: 10px 22px 11px; pointer-events: none; opacity: 0; translate: -50% -14px;
+  transition: opacity .4s var(--ease), translate .5s var(--ease);
+}
+.tour-chapter.on { opacity: 1; translate: -50% 0; }
+.tour-chapter span { font-size: 0.8rem; color: var(--accent); }
+.tour-chapter b { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+/* a round magnifier over a small find */
+.tour-lens {
+  position: fixed; left: 0; top: 0; z-index: 73; width: clamp(150px, 15vw, 220px); aspect-ratio: 1; border-radius: 50%;
+  pointer-events: none; opacity: 0; scale: .6; background: #111 no-repeat;
+  border: 3px solid #fff; box-shadow: 0 0 0 3px var(--flag), 0 18px 44px rgba(0, 0, 0, .35);
+  transition: opacity .35s var(--ease), scale .5s var(--ease);
+}
+.tour-lens.on { opacity: 1; scale: 1; }
+/* the spoken words light up as they are said */
+.tour-caption span { color: var(--muted); transition: color .25s; }
+.tour-caption span.said { color: var(--text); }
+.tour-paused .tour-caption span.said { color: var(--text-2); }
+.tour-ticks i {
+  position: absolute; top: 0; width: 2px; height: 3px; margin-left: -1px;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+}
+.tour-end {
+  position: fixed; left: 50%; top: 50%; z-index: 80; translate: -50% -50%; width: min(400px, calc(100vw - 32px));
+  padding: 28px 30px 24px; display: grid; gap: 8px; text-align: center; animation: tour-in .45s var(--ease);
+}
+.tour-end[hidden] { display: none; }
+.tour-end b { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.tour-end p { margin: 0; color: var(--text-2); }
+.tour-end-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 .tour-bar {
   position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 78; width: min(760px, calc(100vw - 32px));
   padding: 14px 14px 8px; display: grid; gap: 8px; overflow: hidden;
 }
 .tour-bar[hidden] { display: none; }
-.tour-progress { position: absolute; inset: 0 0 auto; height: 3px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+/* at rest only the subtitle shows, in a light strip; hovering, keyboard focus or a pause opens the controls */
+.tour-bar.tour-glass {
+  bottom: 18px; width: max-content; min-width: min(320px, calc(100vw - 32px)); max-width: min(640px, calc(100vw - 32px));
+  padding: 8px 18px 9px; gap: 0; border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 42%, transparent); box-shadow: 0 6px 22px rgba(0, 0, 0, .12);
+  transition: background .3s var(--ease), box-shadow .3s var(--ease), padding .3s var(--ease);
+}
+:root[data-theme="dark"] .tour-bar.tour-glass { background: color-mix(in srgb, var(--card) 40%, transparent); box-shadow: 0 6px 22px rgba(0, 0, 0, .4); }
+@media (min-width: 641px) {   /* the captions stay clear of the presenter, bottom right */
+  .tour-bar.tour-glass { max-width: min(640px, calc(100vw - 2 * (clamp(140px, 13vw, 210px) + 36px))); }
+}
+.tour-bar.tour-glass:is(:hover, :focus-within), .tour-paused .tour-bar.tour-glass {
+  min-width: min(460px, calc(100vw - 32px)); padding: 10px 12px 8px;
+  background: color-mix(in srgb, var(--card) 66%, transparent);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .18), 0 2px 6px rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+.tour-progress { position: absolute; inset: 0 0 auto; height: 2px; background: color-mix(in srgb, var(--text) 8%, transparent); }
 .tour-progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
-.tour-caption { margin: 0 6px; min-height: 2.9em; font-size: 1.02rem; line-height: 1.45; text-align: center; color: var(--text); text-wrap: balance; }
-.tour-controls { display: flex; align-items: center; gap: 4px; }
+.tour-caption { margin: 0 4px; font-size: 0.98rem; line-height: 1.45; text-align: center; color: var(--text); text-wrap: balance; }
+.tour-controls {
+  display: flex; align-items: center; gap: 4px; max-height: 0; margin-top: 0; opacity: 0; overflow: hidden;
+  transition: max-height .3s var(--ease), margin .3s var(--ease), opacity .2s;
+}
+.tour-bar:is(:hover, :focus-within) .tour-controls, .tour-paused .tour-controls { max-height: 48px; margin-top: 8px; opacity: 1; }
+@media (hover: none) {
+  .tour-bar .tour-controls { max-height: 48px; margin-top: 8px; opacity: 1; }
+}
 .tour-controls svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tour-controls .icon-btn:nth-child(2) svg { fill: currentColor; }
 .tour-where { margin-left: 8px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -755,7 +835,21 @@ mark.tour-mark.on { background-size: 100% 100%; }
 .tour-paused .tour-caption { color: var(--muted); }
 .touring .first-screen { min-height: calc(100svh - 170px); }   /* keep the steps clear of the captions bar */
 .touring .main { padding-bottom: 200px; }                         /* room to lift the results above the captions bar */
+/* the presenter: a lip-synced head-and-shoulders clip in a glass card, at one fixed place, bottom right, beside the
+   captions (above them on phones); the tour keeps what it shows clear of it */
+.tour-presenter {
+  position: fixed; right: 18px; bottom: 18px; z-index: 72; width: clamp(140px, 13vw, 210px); margin: 0; padding: 6px;
+  pointer-events: none; opacity: 0; transition: opacity .45s var(--ease);
+}
+.tour-presenter.on { opacity: 1; }
+.tour-presenter video { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 11px; background: #1b1b1b; }
+/* between lines the idle loop (same footage, mouth closed) shows under the speaking clip, which fades in and out */
+.tour-presenter video:not(.tour-idle) { position: relative; transition: opacity .25s var(--ease); }
+.tour-presenter.resting video:not(.tour-idle) { opacity: 0; }
+.tour-presenter video.tour-idle { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+@media (prefers-reduced-motion: reduce) { .tour-presenter { transition: opacity .2s; } }
 @media (max-width: 640px) {
+  .tour-presenter { width: 108px; bottom: 104px; }
   .tour-callout { max-width: 240px; }
   .tour-where { display: none; }
 }

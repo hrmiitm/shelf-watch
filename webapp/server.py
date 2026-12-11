@@ -117,6 +117,12 @@ class App:
             raise ValueError("Zone points must be normalized coordinates within the image") from e
 
 
+TOUR_FILE = (  # the three-minute tour, and the one-minute tour under quick/
+    r"/static/tour/((?:quick/)?"
+    r"(?:audio/|voices/[a-z0-9_-]+/(?:audio/)?|avatars/[a-z0-9_-]+/)?[a-z0-9_-]+\.(?:json|mp3|mp4))"
+)
+
+
 class Handler(BaseHTTPRequestHandler):
     app: App
 
@@ -146,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
                 f = STATIC / m[1]
                 if f.is_file():
                     return self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "text/plain")
-            if m := re.fullmatch(r"/static/tour/((?:audio/)?[a-z0-9_-]+\.(?:json|mp3))", path):  # the guided tour
+            if m := re.fullmatch(TOUR_FILE, path):  # guided tour: voice-over, cloned voices, presenters
                 f = STATIC / "tour" / m[1]
                 if f.is_file():
                     return self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/json")

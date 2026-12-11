@@ -268,8 +268,14 @@ def test_http_routes(server):
     status, ctype, body = get(server + "/")
     assert status == 200 and b"Shelf Watch" in body and ctype.startswith("text/html")
     assert get(server + "/static/app.js")[1].startswith(("text/javascript", "application/javascript"))
-    narration = json.loads(get(server + "/static/tour/narration.json")[2])  # the guided tour and its voice-over
-    assert get(server + f"/static/tour/audio/{narration['cues'][0]['id']}.mp3")[1] == "audio/mpeg"
+    for tour in ("/static/tour/", "/static/tour/quick/"):  # the three-minute and one-minute tours
+        narration = json.loads(get(server + f"{tour}narration.json")[2])
+        first = narration["cues"][0]["id"]
+        assert get(server + f"{tour}audio/{first}.mp3")[1] == "audio/mpeg"
+        for voice in set(json.loads(get(server + f"{tour}voices.json")[2])["voices"]) - {"original"}:
+            assert get(server + f"{tour}voices/{voice}/audio/{first}.mp3")[1] == "audio/mpeg"  # cloned voices
+        for avatar in json.loads(get(server + f"{tour}avatars.json")[2])["avatars"]:
+            assert get(server + f"{tour}avatars/{avatar}/{first}.mp4")[1] == "video/mp4"  # presenters
     cfg = json.loads(get(server + "/api/config")[2])
     assert [m["label"] for m in cfg["models"]] == ["Jev", "Qwen", "Gemini"]
     assert "relative_cost" in cfg  # null until the cost study has run
@@ -357,6 +363,12 @@ def test_bad_import_does_not_create_a_shelf(server, store):
         "/img/pair-01/zones",
         "/static/../server.py",
         "/static/tour/../../server.py",
+        "/static/tour/avatars/../../../server.py",
+        "/static/tour/voices/x/../../../server.py",
+        "/static/tour/audio/idea-1.mp4",
+        "/static/tour/voices/a/b/c/idea-1.mp3",
+        "/static/tour/quick/quick/narration.json",
+        "/static/tour/quick/../../app.js",
         "/api/analysis/../../x",
         "/nope",
     ],
@@ -397,9 +409,17 @@ def test_static_site_is_a_copy_of_the_live_data(cfg, secrets, store, data, tmp_p
     assert read("report")["accuracy"] is None  # no labels in this data folder
     assert read("config")["static"] and [m["key"] for m in read("config")["models"]] == ["jev", "qwen", "gemini"]
     assert 'data-app-mode="static"' in (out / "index.html").read_text()
-    tour = json.loads((out / "static" / "tour" / "clips.json").read_text())  # the tour plays from the copy
-    assert tour and all((out / "static" / "tour" / "audio" / f"{cue}.mp3").is_file() for cue in tour)
     assert 'src="static/tour.js?v=' in (out / "index.html").read_text()
+    for tour_dir in (out / "static" / "tour", out / "static" / "tour" / "quick"):  # the tours play from the copy
+        tour = json.loads((tour_dir / "clips.json").read_text())
+        assert tour and all((tour_dir / "audio" / f"{cue}.mp3").is_file() for cue in tour)
+        for avatar, entry in json.loads((tour_dir / "avatars.json").read_text())["avatars"].items():
+            assert all((tour_dir / "avatars" / avatar / f"{cue}.mp4").is_file() for cue in entry["clips"])
+            assert "idle" not in entry or (tour_dir / "avatars" / avatar / "idle.mp4").is_file()  # between lines
+        for voice in set(json.loads((tour_dir / "voices.json").read_text())["voices"]) - {"original"}:
+            clips = json.loads((tour_dir / "voices" / voice / "clips.json").read_text())  # every clip is copied too
+            assert set(clips) == set(tour)
+            assert all((tour_dir / "voices" / voice / "audio" / f"{c}.mp3").is_file() for c in clips)
     assert not list(out.rglob("*.png")) and not (out / "snapshot" / "runs").exists()  # display copies only, no raw runs
 
     files = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}

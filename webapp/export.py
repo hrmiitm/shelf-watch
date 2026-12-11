@@ -34,7 +34,19 @@ from webapp.store import Store
 
 STATIC = Path(__file__).resolve().parent / "static"
 ASSETS = ("app.css", "app.js", "tour.js", "image-viewer.js", "shelf-library.js", "run-report.js", "favicon.svg")
-TOUR = ("narration.json", "clips.json", "audio/*.mp3")  # the guided tour's voice-over (python -m webapp.tour_audio)
+# the guided tours: voice-over (webapp.tour_audio), cloned voices (webapp.tour_voices), presenters
+# (webapp.tour_avatar); the one-minute tour has the same files under quick/
+_TOUR = (
+    "narration.json",
+    "clips.json",
+    "audio/*.mp3",
+    "voices.json",
+    "voices/*/clips.json",
+    "voices/*/audio/*.mp3",
+    "avatars.json",
+    "avatars/*/*.mp4",
+)
+TOUR = _TOUR + tuple(f"quick/{p}" for p in _TOUR)
 OWNED = ("index.html", ".nojekyll", "static", "snapshot")  # the only paths the export replaces in --out
 PREFS = (
     "camera_order",

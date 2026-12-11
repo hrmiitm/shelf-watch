@@ -1,150 +1,134 @@
 {
+ "problem-1": {
+  "v": "79926521420e",
+  "seconds": 1.927
+ },
+ "problem-2": {
+  "v": "dd1a09a33262",
+  "seconds": 5.624
+ },
+ "problem-3": {
+  "v": "940a6c1348aa",
+  "seconds": 3.375
+ },
  "idea-1": {
-  "v": "2288da9fc158",
+  "v": "38e96df8c536",
   "seconds": 4.082
  },
  "idea-2": {
-  "v": "8e7ba2baa072",
-  "seconds": 7.061
+  "v": "7f4f3e65c97c",
+  "seconds": 3.953
  },
  "idea-3": {
-  "v": "38444b0ca9f5",
-  "seconds": 4.24
+  "v": "441a21db819a",
+  "seconds": 4.223
  },
  "idea-4": {
-  "v": "c254e7196d2f",
-  "seconds": 3.756
- },
- "idea-5": {
-  "v": "09da8e0210c6",
-  "seconds": 7.76
- },
- "how-1": {
-  "v": "89e224452b95",
-  "seconds": 1.84
+  "v": "c0db8c6164d0",
+  "seconds": 5.439
  },
  "how-2": {
-  "v": "be47baac131d",
-  "seconds": 6.32
+  "v": "66958a0428b0",
+  "seconds": 5.042
  },
  "how-3": {
-  "v": "c6a08d5d1556",
-  "seconds": 6.242
+  "v": "80850b77a9c0",
+  "seconds": 4.96
  },
  "how-4": {
-  "v": "ff0bc9254d61",
-  "seconds": 6.826
+  "v": "294ecbad29a8",
+  "seconds": 5.258
  },
  "check1-1": {
-  "v": "b35bd266b6ea",
-  "seconds": 5.92
+  "v": "bb29da5671e9",
+  "seconds": 4.96
  },
  "check1-2": {
-  "v": "ec1bda32d3ce",
-  "seconds": 4.948
+  "v": "e7f07ab4c224",
+  "seconds": 5.282
  },
  "check1-3": {
-  "v": "361f2e6adebe",
-  "seconds": 9.52
+  "v": "0edc36975985",
+  "seconds": 3.203
  },
  "check2-1": {
-  "v": "18084f62c164",
-  "seconds": 2.378
+  "v": "f1eda3cdd55c",
+  "seconds": 4.401
  },
  "check2-2": {
-  "v": "de9820c9531d",
-  "seconds": 3.987
- },
- "check2-3": {
-  "v": "032f104990a1",
-  "seconds": 4.24
- },
- "check2-4": {
-  "v": "f2134b9dcda7",
-  "seconds": 2.147
- },
- "check3-1": {
-  "v": "558e592bc986",
+  "v": "eddd3a1cd344",
   "seconds": 3.68
  },
+ "check2-3": {
+  "v": "6567fd618c8e",
+  "seconds": 5.84
+ },
+ "check3-1": {
+  "v": "32709310c3ef",
+  "seconds": 4.634
+ },
  "check3-2": {
-  "v": "b914457b9e9a",
-  "seconds": 5.204
+  "v": "4c820d1b9b6a",
+  "seconds": 4.082
  },
  "check3-3": {
-  "v": "86b63ef17e48",
-  "seconds": 3.04
+  "v": "b0aab85075e3",
+  "seconds": 5.297
  },
  "console-1": {
-  "v": "3616d7b34314",
-  "seconds": 2.0
+  "v": "68720e9b4c18",
+  "seconds": 3.2
  },
  "console-2": {
-  "v": "0d2f66d67993",
-  "seconds": 5.557
+  "v": "24bf438b9989",
+  "seconds": 2.791
  },
  "console-3": {
-  "v": "1c4edeb69a82",
-  "seconds": 5.6
+  "v": "a49540891ce0",
+  "seconds": 5.39
  },
  "console-4": {
-  "v": "4fab0c1c0355",
-  "seconds": 5.346
+  "v": "f0d0b1f9a523",
+  "seconds": 5.396
  },
  "console-5": {
-  "v": "d638ae9330f3",
-  "seconds": 3.977
+  "v": "4f73045e95dc",
+  "seconds": 4.418
  },
  "console-6": {
-  "v": "0494c9be579c",
-  "seconds": 4.521
+  "v": "f47025109516",
+  "seconds": 5.12
  },
  "console-7": {
-  "v": "cf1ebd6a7f98",
-  "seconds": 5.68
+  "v": "d0b8b9e657a6",
+  "seconds": 9.393
  },
  "console-8": {
-  "v": "d2ef66df12ae",
-  "seconds": 4.72
- },
- "console-9": {
-  "v": "517916da716f",
-  "seconds": 6.242
- },
- "console-10": {
-  "v": "0dcdef19ff8c",
-  "seconds": 4.4
+  "v": "d3c3cf6ad00d",
+  "seconds": 4.802
  },
  "results-1": {
-  "v": "9a412667b596",
-  "seconds": 2.638
+  "v": "b6016a0ad42b",
+  "seconds": 2.8
  },
  "results-2": {
-  "v": "69a5cc0220c7",
-  "seconds": 5.91
+  "v": "beb79a91d54f",
+  "seconds": 6.803
  },
  "results-3": {
-  "v": "b0b225c49c98",
-  "seconds": 8.72
+  "v": "f9579e40bc2a",
+  "seconds": 3.897
  },
  "results-4": {
-  "v": "4ab323ceef35",
-  "seconds": 6.482
+  "v": "73ee830c8c98",
+  "seconds": 8.63
  },
  "results-5": {
-  "v": "342bf6d18e02",
-  "seconds": 6.8
- },
- "results-6": {
-  "v": "8562bc0bd143",
-  "seconds": 7.04
- },
- "results-7": {
-  "v": "725a2e194cb9",
-  "seconds": 5.139
+  "v": "d247019284a5",
+  "seconds": 6.002
  },
  "outro-1": {
-  "v": "6f27b1a80cbe",
-  "seconds": 8.629
+  "v": "d63f32384739",
+  "seconds": 7.802
  }
 }

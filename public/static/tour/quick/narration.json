@@ -1,0 +1,62 @@
+{
+ "voice": "Ahana",
+ "language": "en",
+ "seed": 7,
+ "speed": 0.9,
+ "cues": [
+  {
+   "id": "problem-1",
+   "text": "Shoppers often put things back on the wrong shelf."
+  },
+  {
+   "id": "problem-2",
+   "text": "Finding them means someone walking every aisle.",
+   "pause": 300
+  },
+  {
+   "id": "solution-1",
+   "text": "Shelf Watch hands that job to a vision model."
+  },
+  {
+   "id": "solution-2",
+   "text": "It compares each zone with a photo of how it should look."
+  },
+  {
+   "id": "solution-3",
+   "text": "Like this zucchini, hiding in the brussels sprouts.",
+   "pause": 300
+  },
+  {
+   "id": "gemini-1",
+   "text": "Gemini boxes the item, names it, and says how sure it is."
+  },
+  {
+   "id": "gemini-2",
+   "text": "It found a brussels sprout on the zucchini shelf, ninety-nine percent sure.",
+   "pause": 300
+  },
+  {
+   "id": "jev-1",
+   "text": "Jev is simpler: one number per zone, the probability that something doesn't belong."
+  },
+  {
+   "id": "jev-2",
+   "text": "Here, seventy-eight percent.",
+   "pause": 300
+  },
+  {
+   "id": "cost-1",
+   "text": "Gemini got nineteen of twenty-one frames right. Jev got sixteen.",
+   "seed": 11
+  },
+  {
+   "id": "cost-2",
+   "text": "But Gemini costs thirty-four times more: twenty-five dollars a month for fifty cameras, against seventy-five cents.",
+   "pause": 400
+  },
+  {
+   "id": "end-1",
+   "text": "That's all. Any questions?"
+  }
+ ]
+}

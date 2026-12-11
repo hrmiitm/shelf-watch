@@ -1,0 +1,11 @@
+{
+ "default": "original",
+ "voices": {
+  "original": {
+   "label": "Ahana (Maya TTS)"
+  },
+  "aditi": {
+   "label": "Aditi"
+  }
+ }
+}

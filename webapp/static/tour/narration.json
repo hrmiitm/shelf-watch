@@ -4,156 +4,151 @@
  "seed": 7,
  "cues": [
   {
+   "id": "problem-1",
+   "text": "Here's a small retail mystery.",
+   "pause": 250
+  },
+  {
+   "id": "problem-2",
+   "text": "A shopper picks something up, changes their mind, and puts it back. Just not where it came from.",
+   "pause": 300,
+   "seed": 11
+  },
+  {
+   "id": "problem-3",
+   "text": "Staff then walk the aisles, hunting for what moved."
+  },
+  {
    "id": "idea-1",
-   "text": "In retail stores, products often end up in the wrong place."
+   "text": "Shelf Watch uses the cameras the store already has."
   },
   {
    "id": "idea-2",
-   "text": "When a shopper picks something up, it often goes back on a different shelf. Staff find these by walking the aisles, which takes time."
+   "text": "It compares each shelf with how it should look, zone by zone."
   },
   {
    "id": "idea-3",
-   "text": "What if the store manager simply got a notification instead?"
+   "text": "When something doesn't belong, the manager gets a message like this:"
   },
   {
    "id": "idea-4",
-   "text": "Like this one: a zucchini is resting on the brussels sprouts."
-  },
-  {
-   "id": "idea-5",
-   "text": "Shelf Watch uses the store's existing cameras, and compares each new frame with the approved shelf, zone by zone."
-  },
-  {
-   "id": "how-1",
-   "text": "It works in three steps."
+   "text": "A zucchini, resting on the brussels sprouts. Specific, and easy to fix.",
+   "seed": 11
   },
   {
    "id": "how-2",
-   "text": "First, set up once. Save a photo of the correctly stocked shelf, and outline each product zone."
+   "text": "Set up once: one photo of the stocked shelf, with each zone outlined."
   },
   {
    "id": "how-3",
-   "text": "Second, a vision model compares every zone of each new frame with that approved photo."
+   "text": "Check each new frame: a vision model compares every zone with that photo."
   },
   {
    "id": "how-4",
-   "text": "Third, alert on foreign items only. Empty gaps, restocks, and lighting changes stay quiet."
+   "text": "Alert only on foreign items. Gaps, restocks and lighting changes stay quiet."
   },
   {
    "id": "check1-1",
-   "text": "Here are three real checks. The approved shelf is on the left, and a later frame is on the right."
+   "text": "Real photos now: the approved shelf on the left, a later frame on the right."
   },
   {
    "id": "check1-2",
-   "text": "In zone one, the brussels sprouts, the model finds something that does not belong."
+   "text": "Zone one is flagged. The culprit? A zucchini, hiding among the brussels sprouts.",
+   "pause": 150
   },
   {
    "id": "check1-3",
-   "text": "A zucchini. Very close in colour and texture, yet it is caught. The red outline marks the zone, and the white box pinpoints the item."
+   "text": "Same colour, same texture. Nice try.",
+   "pause": 450,
+   "seed": 11
   },
   {
    "id": "check2-1",
-   "text": "The second shelf has fourteen zones."
+   "text": "A busier shelf: fourteen zones, two intruders.",
+   "seed": 11
   },
   {
    "id": "check2-2",
-   "text": "In zone eight, a yellow fruit sits among the green peppers."
+   "text": "A yellow fruit among the green peppers, zone eight."
   },
   {
    "id": "check2-3",
-   "text": "In zone thirteen, an orange fruit sits among the broccoli."
-  },
-  {
-   "id": "check2-4",
-   "text": "The other twelve zones are left alone."
+   "text": "An orange fruit in the broccoli, zone thirteen. The other twelve zones stay quiet."
   },
   {
    "id": "check3-1",
-   "text": "Now the opposite case: twelve zones of canned goods."
+   "text": "Now the hardest test: twelve zones of cans, and nothing out of place."
   },
   {
    "id": "check3-2",
-   "text": "Nothing here is foreign, so every zone comes back clear, and no alert is sent."
+   "text": "Every zone comes back clear, and the manager's phone stays silent.",
+   "pause": 200
   },
   {
    "id": "check3-3",
-   "text": "Staying quiet matters as much as catching a problem."
+   "text": "An alarm that cries wolf gets ignored. This one knows when to say nothing.",
+   "pause": 400
   },
   {
    "id": "console-1",
-   "text": "This is the working console."
+   "text": "For the technical folks, here's the working console."
   },
   {
    "id": "console-2",
-   "text": "On the left are twelve cameras, with twenty-one scenarios. Each camera is fixed on one shelf."
+   "text": "Twelve cameras, twenty-one scenarios."
   },
   {
    "id": "console-3",
-   "text": "Setup is done once per camera: one baseline photo, with the zones marked."
+   "text": "Setup is once per camera: a baseline photo, with the zones drawn."
   },
   {
    "id": "console-4",
-   "text": "After that, we check only when we choose to, and only the new frame goes to the vision model."
+   "text": "After that, only one frame and the zone numbers go to the model. No video, no tracking."
   },
   {
    "id": "console-5",
-   "text": "No live video, and no tracking, so the cost stays low."
+   "text": "Jev, a small model, says yes or no for each zone.",
+   "speak": "Jev, a small model, says yes, or no, for each zone."
   },
   {
    "id": "console-6",
-   "text": "Below are the model answers. Jev says yes or no for each zone.",
-   "speak": "Below are the model answers. Jev says yes, or no, for each zone."
+   "text": "Gemini also draws a box, names the item, and gives a confidence score."
   },
   {
    "id": "console-7",
-   "text": "Gemini also marks the item with a box, describes it, and gives a confidence score."
+   "text": "Here it caught the opposite case: a brussels sprout on the zucchini shelf, ninety-nine percent sure. Vegetables, it seems, love to travel.",
+   "pause": 350,
+   "seed": 11
   },
   {
    "id": "console-8",
-   "text": "Here: brussels sprout placed on zucchinis, ninety-nine percent."
-  },
-  {
-   "id": "console-9",
-   "text": "Each answer is checked against a hand-reviewed reference, and marked right, false alarm, or miss."
-  },
-  {
-   "id": "console-10",
-   "text": "The models only see the images and zone numbers, never the answers."
+   "text": "Every answer is scored against a hand-checked reference that the models never see."
   },
   {
    "id": "results-1",
-   "text": "So, which model should the store choose?"
+   "text": "So, which model should a store pick?"
   },
   {
    "id": "results-2",
-   "text": "On these twenty-one scenarios, a frame counts as right only when the flagged zones match exactly."
+   "text": "Gemini got nineteen of twenty-one frames exactly right. Jev got sixteen, and so did Qwen.",
+   "speak": "Gemini got nineteen of twenty-one frames exactly right. Jev got sixteen, and so did Kwen."
   },
   {
    "id": "results-3",
-   "text": "Gemini scored nineteen out of twenty-one, ninety-one percent. Jev and Qwen scored sixteen each, seventy-six percent.",
-   "speak": "Gemini scored nineteen out of twenty-one, ninety-one percent. Jev and Kwen scored sixteen each, seventy-six percent."
+   "text": "But Gemini costs about thirty-four times more per frame."
   },
   {
    "id": "results-4",
-   "text": "But a Gemini check costs about thirty-four times more than Jev, and Qwen about two and a half times.",
-   "speak": "But a Gemini check costs about thirty-four times more than Jev, and Kwen about two and a half times."
+   "text": "For fifty cameras checked twice a day: seventy-five cents a month with Jev, two dollars with Qwen, twenty-five fifty with Gemini.",
+   "speak": "For fifty cameras checked twice a day: seventy-five cents a month with Jev, two dollars with Kwen, twenty-five fifty with Gemini."
   },
   {
    "id": "results-5",
-   "text": "For a store with fifty cameras, each checked twice a day, that is three thousand checks a month."
-  },
-  {
-   "id": "results-6",
-   "text": "About seventy-five cents a month with Jev, two dollars with Qwen, and twenty-five dollars fifty with Gemini.",
-   "speak": "About seventy-five cents a month with Jev, two dollars with Kwen, and twenty-five dollars fifty with Gemini."
-  },
-  {
-   "id": "results-7",
-   "text": "A clear choice between lower cost and higher accuracy, and both are affordable."
+   "text": "Pay a little more for accuracy, or much less for good enough. Both fit a store's budget."
   },
   {
    "id": "outro-1",
-   "text": "So, this is Shelf Watch. It watches every shelf zone, and speaks up only when something does not belong. Thank you."
+   "text": "That's Shelf Watch: it watches every zone, and speaks up only when something doesn't belong. Thanks for watching!"
   }
  ]
 }

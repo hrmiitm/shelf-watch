@@ -6,7 +6,7 @@
 <title>Shelf Watch</title>
 <link rel="icon" href="static/favicon.svg?v=d65c28bf1e10" type="image/svg+xml">
 <script>document.documentElement.dataset.theme = localStorage.getItem('shelfwatch-theme') || 'system';</script>
-<link rel="stylesheet" href="static/app.css?v=cffcb461717b">
+<link rel="stylesheet" href="static/app.css?v=70a44753bf71">
 </head>
 <body>
 
@@ -15,10 +15,24 @@
   <header class="ov-bar">
     <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Shelf Watch</span>
     <span class="grow"></span>
-    <button class="btn btn-ghost btn-sm tour-btn" id="tour" title="A narrated walk through Shelf Watch, about three and a half minutes, with sound">
-      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/></svg>
-      Guided tour
-    </button>
+    <div class="menu-wrap tour-wrap">
+      <button class="btn btn-ghost btn-sm tour-btn" id="tour" aria-haspopup="dialog" aria-expanded="false" aria-controls="tour-menu"
+        title="A narrated walk through Shelf Watch, one or three minutes, with sound">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/></svg>
+        Guided tour
+      </button>
+      <div class="menu tour-menu" id="tour-menu" role="dialog" aria-label="Guided tour" hidden>
+        <div class="seg tour-len" role="group" aria-label="Length">
+          <button class="seg-btn sel" data-kind="quick" aria-pressed="true">1 minute</button>
+          <button class="seg-btn" data-kind="full" aria-pressed="false">3 minutes</button>
+        </div>
+        <button class="tour-play" data-presenter="none" data-voice="original">
+          <span class="tour-play-icon" aria-hidden="true"></span>
+          <span class="menu-name">Play<small>Narrated voice-over</small></span>
+        </button>
+        <div class="tour-ai"></div>
+      </div>
+    </div>
     <button class="btn btn-ghost btn-sm present-btn" id="present" title="Full screen, step through with the arrow keys">
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 4h18v12H3zM12 16v4M8 20h8M10 8.5v4l3.5-2z"/></svg>
       Present
@@ -110,6 +124,6 @@
 <script src="static/run-report.js?v=634f93221f83"></script>
 <script src="static/image-viewer.js?v=3bbf97f802cc"></script>
 <script src="static/app.js?v=86c4358d9596"></script>
-<script src="static/tour.js?v=c895c1128275"></script>
+<script src="static/tour.js?v=9be3a835abe5"></script>
 </body>
 </html>

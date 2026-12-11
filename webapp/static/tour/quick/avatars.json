@@ -1,0 +1,74 @@
+{
+ "avatars": {
+  "aditi": {
+   "label": "Aditi Gupta",
+   "prepared": "2026-12-10T20:35:14+0530",
+   "clips": {
+    "problem-1": {
+     "v": "a055fff905dc",
+     "seconds": 3.2,
+     "start": 0
+    },
+    "problem-2": {
+     "v": "b610deb7d38a",
+     "seconds": 3.68,
+     "start": 81
+    },
+    "solution-1": {
+     "v": "8d569be3f6a6",
+     "seconds": 3.6,
+     "start": 174
+    },
+    "solution-2": {
+     "v": "0f15e1f9bdfe",
+     "seconds": 3.92,
+     "start": 265
+    },
+    "solution-3": {
+     "v": "6adc26f93f57",
+     "seconds": 3.52,
+     "start": 364
+    },
+    "gemini-1": {
+     "v": "cdf1ae84a9c8",
+     "seconds": 5.28,
+     "start": 453
+    },
+    "gemini-2": {
+     "v": "b817b99a6ed9",
+     "seconds": 4.84,
+     "start": 76
+    },
+    "jev-1": {
+     "v": "a8baca48e496",
+     "seconds": 5.84,
+     "start": 197
+    },
+    "jev-2": {
+     "v": "dbc927579d91",
+     "seconds": 2.48,
+     "start": 343
+    },
+    "cost-1": {
+     "v": "7f6654cf4b59",
+     "seconds": 5.12,
+     "start": 405
+    },
+    "cost-2": {
+     "v": "2912121ce907",
+     "seconds": 8.6,
+     "start": 23
+    },
+    "end-1": {
+     "v": "0828aafad0a7",
+     "seconds": 2.08,
+     "start": 238
+    }
+   },
+   "idle": {
+    "v": "9a4651e8df42",
+    "seconds": 20.36
+   }
+  }
+ }
+}
